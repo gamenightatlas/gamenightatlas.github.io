@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tombola Napoletana Caller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,600;0,700;1,400&family=Bitter:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm family game night, festive but calm, big and readable across a living room
+   IDEA: the red velvet tombala bag on a green felt game table; tap it and a wooden token comes out
+   PICTURE: the bag and the drawn token, large, at the top
+   COLOUR and TYPE: felt green field, velvet red bag, gold trim, wooden tokens; Crimson Text titles, Bitter numbers
+   LAYOUT: modest title, stage (bag + token), controls, last calls, the 1-90 board */
+:root{color-scheme:light dark;
+ --bg:light-dark(#1B2B55,#13204A);--felt2:light-dark(#0E1A3A,#0A1330);
+ --ink:#FBF5EA;--soft:light-dark(#d3dbef,#c2cbe3);--red:#B3262E;--red2:#7E1A20;--gold:#D4A017;--gold2:#F2D27A;
+ --wood:#E9C891;--wood2:#C99A5B;--cell:light-dark(rgba(255,255,255,.10),rgba(255,255,255,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg),var(--felt2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(4vw,14px) 40px}
+header{display:flex;align-items:center;gap:12px}
+header svg{width:46px;height:46px;flex:none}
+h1{font:700 clamp(26px,4vw,38px)/1.05 "Crimson Text",Georgia,serif;margin:0;text-wrap:balance}
+.by{font:italic 400 15px "Crimson Text",Georgia,serif;color:var(--gold2)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,3vw,32px);align-items:center;margin-top:14px}
+.bagbox{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;border:0;background:none;padding:0;color:inherit}
+.bagbox svg{width:100%;max-width:400px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 18px 18px rgba(0,0,0,.35))}
+.bagbox:focus-visible{outline:3px solid var(--gold2);outline-offset:6px;border-radius:20px}
+.shake{animation:shake .6s ease-in-out}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+.result{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.token{width:clamp(170px,30vw,270px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle at 35% 30%,#F6DFB5,var(--wood) 45%,var(--wood2));
+ box-shadow:inset 0 -10px 18px rgba(120,70,20,.35),inset 0 6px 10px rgba(255,255,255,.45),0 16px 30px rgba(0,0,0,.35);
+ border:6px solid #b8864a;color:#3a2410;font:800 clamp(72px,13vw,124px)/1 Bitter,Georgia,serif;position:relative}
+.token.empty{color:#8b6a43;font-size:clamp(20px,3vw,26px);font-family:"Crimson Text",Georgia,serif;font-weight:600;padding:20px}
+.token u{text-decoration-thickness:6px;text-underline-offset:10px}
+.pop{animation:pop .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:translateY(40px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+.count{color:var(--soft);font-size:15px}.sm{min-height:62px;max-width:320px}.sm b{display:block;font:700 26px/1.15 "Crimson Text",Georgia,serif;color:var(--gold2)}.sm i{font:italic 400 18px "Crimson Text",Georgia,serif;color:var(--soft)}.sm.gr b{font-size:19px;color:var(--soft)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0 6px}
+button.b,select{font:600 16px Inter,system-ui,sans-serif;min-height:46px;border-radius:12px;padding:0 18px;border:2px solid var(--gold);background:transparent;color:var(--ink);cursor:pointer}
+select{padding-right:10px}
+select option{color:#222}
+button.draw{background:var(--red);border-color:var(--gold);font-size:19px;padding:0 30px;box-shadow:0 6px 0 var(--red2)}
+button.draw:active{transform:translateY(3px);box-shadow:0 3px 0 var(--red2)}
+button.b:focus-visible,select:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+button.on{background:var(--gold);color:#2b1a05}
+button:disabled{opacity:.45;cursor:default}
+.last{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:14px 0 4px;color:var(--soft);font-size:15px}
+.chip{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--wood);color:#3a2410;font:800 18px Bitter,serif;border:3px solid #b8864a}
+h2{font:700 24px/1.1 "Crimson Text",Georgia,serif;margin:28px auto 10px;max-width:720px}
+.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-width:720px;margin:0 auto}
+.n{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--cell);color:var(--soft);font:700 clamp(13px,2.2vw,20px) Bitter,serif;transition:background .3s}
+.n.hit{background:var(--gold);color:#2b1a05}
+.n.now{background:var(--red);color:#fff;box-shadow:0 0 0 3px var(--gold2)}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:20px;z-index:5}
+.dlg.open{display:grid}
+.card{background:#FBF5EA;color:#222;border-radius:18px;padding:24px;max-width:360px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.card p{margin:0 0 18px;font-size:17px}
+.card .b{color:#222;border-color:#B3262E}
+.card .yes{background:#B3262E;color:#fff}
+.done{font:700 22px "Crimson Text",serif;color:var(--gold2)}
+footer{margin-top:30px;text-align:center;color:var(--soft);font-size:14px}
+footer a{color:var(--gold2)}
+@media(max-width:600px){.stage{grid-template-columns:1fr}.bagbox svg{max-width:260px}.board{gap:4px}}
+@media(prefers-reduced-motion:reduce){.shake,.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg viewBox="50 50 900 900" aria-hidden="true"><g><circle cx="500" cy="500" r="445" fill="#14213D"/>
+  <circle cx="500" cy="500" r="430" fill="none" stroke="#D4A017" stroke-width="10"/>
+  <circle cx="500" cy="500" r="410" fill="none" stroke="#D4A017" stroke-width="3" opacity="0.7"/>
+  <!-- desk globe -->
+  <g fill="none" stroke="#D4A017" stroke-linecap="round">
+    <!-- stand -->
+    <path d="M 435 735 L 435 790" stroke-width="22"/>
+    <path d="M 330 815 Q 435 770 540 815" stroke-width="22"/>
+    <!-- meridian ring -->
+    <path d="M 640 240 A 270 270 0 1 1 250 650" stroke-width="16" transform="rotate(8 435 455)"/>
+  </g>
+  <g transform="translate(435,455) rotate(-22)">
+    <circle r="215" fill="#1E2F55" stroke="#D4A017" stroke-width="14"/>
+    <g fill="#D4A017">
+      <!-- stylised continents -->
+      <path d="M -150 -95 C -120 -150 -40 -165 -10 -125 C 15 -95 -30 -70 -55 -45 C -80 -20 -60 25 -95 30 C -140 35 -175 -40 -150 -95 Z"/>
+      <path d="M -70 55 C -40 40 0 60 -10 100 C -20 140 -50 185 -75 175 C -95 150 -100 75 -70 55 Z"/>
+      <path d="M 40 -150 C 90 -170 160 -130 170 -80 C 180 -40 140 -30 110 -45 C 85 -55 90 -20 60 -15 C 30 -10 20 -60 30 -95 C 33 -120 20 -140 40 -150 Z"/>
+      <path d="M 70 20 C 110 5 165 25 175 70 C 185 115 140 150 110 135 C 80 120 50 50 70 20 Z"/>
+    </g>
+    <ellipse rx="215" ry="70" fill="none" stroke="#F2D27A" stroke-width="5" opacity="0.6"/>
+  </g>
+  <!-- die -->
+  <g transform="translate(675,665) rotate(-12)">
+    <rect x="-135" y="-135" width="270" height="270" rx="44" fill="#14213D"/>
+    <rect x="-115" y="-115" width="230" height="230" rx="36" fill="#FBF5EA" stroke="#D4A017" stroke-width="10"/>
+    <g fill="#B3262E">
+      <circle cx="-56" cy="-56" r="22"/><circle cx="56" cy="-56" r="22"/>
+      <circle cx="0" cy="0" r="22"/>
+      <circle cx="-56" cy="56" r="22"/><circle cx="56" cy="56" r="22"/>
+    </g>
+  </g>
+  <!-- stars -->
+  <g fill="#F2D27A">
+    <path transform="translate(770,235) scale(1.6)" d="M0,-30 L7,-9 L29,-9 L11,4 L18,26 L0,12 L-18,26 L-11,4 L-29,-9 L-7,-9 Z"/>
+    <path transform="translate(205,250) scale(0.8)" d="M0,-30 L7,-9 L29,-9 L11,4 L18,26 L0,12 L-18,26 L-11,4 L-29,-9 L-7,-9 Z"/>
+  </g>
+  <circle cx="845" cy="360" r="8" fill="#FBF5EA"/>
+  <circle cx="160" cy="520" r="6" fill="#FBF5EA"/>
+  <circle cx="640" cy="150" r="5" fill="#FBF5EA"/>
+</g></svg>
+<div><h1>Tombola Napoletana</h1><div class="by">by GameNightAtlas</div></div>
+</header>
+
+<section class="stage">
+<button class="bagbox" id="bag" aria-label="Draw a number from the basket">
+<svg viewBox="0 0 400 420" id="bagsvg">
+<defs>
+<linearGradient id="wk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#D2353D"/><stop offset="1" stop-color="#7E1A20"/></linearGradient>
+<radialGradient id="tk" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#F6DFB5"/><stop offset="1" stop-color="#C99A5B"/></radialGradient>
+<clipPath id="bc"><path d="M70 190 L330 190 L300 380 Q200 400 100 380 Z"/></clipPath>
+</defs>
+<ellipse cx="200" cy="398" rx="150" ry="14" fill="rgba(0,0,0,.3)"/>
+<path d="M95 195 C95 60 305 60 305 195" fill="none" stroke="#9E1F26" stroke-width="16" stroke-linecap="round"/>
+<path d="M95 195 C95 60 305 60 305 195" fill="none" stroke="#C42E36" stroke-width="7" stroke-linecap="round"/>
+<g>
+<circle cx="150" cy="182" r="26" fill="url(#tk)" stroke="#b8864a" stroke-width="3"/>
+<circle cx="200" cy="172" r="26" fill="url(#tk)" stroke="#b8864a" stroke-width="3"/>
+<circle cx="250" cy="182" r="26" fill="url(#tk)" stroke="#b8864a" stroke-width="3"/>
+<circle cx="176" cy="192" r="26" fill="url(#tk)" stroke="#b8864a" stroke-width="3"/>
+<circle cx="226" cy="194" r="26" fill="url(#tk)" stroke="#b8864a" stroke-width="3"/>
+</g>
+<path d="M70 190 L330 190 L300 380 Q200 400 100 380 Z" fill="url(#wk)"/>
+<g clip-path="url(#bc)" stroke="#7E1A20" stroke-width="5" opacity=".7">
+<path d="M60 230 H340 M60 270 H340 M60 310 H340 M60 350 H340"/>
+<path d="M100 190 L115 400 M140 190 L150 400 M180 190 L185 400 M220 190 L215 400 M260 190 L250 400 M300 190 L285 400" stroke="#E2575E" opacity=".5"/>
+</g>
+<rect x="62" y="182" width="276" height="20" rx="10" fill="#D4A017"/>
+<g fill="#F2D27A"><path d="M60 80l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/><path d="M340 60l4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z"/></g>
+</svg>
+</button>
+<div class="result">
+<div class="token empty" id="token" aria-live="polite">Tap the basket to draw the first number</div>
+<div class="sm" id="sm" aria-live="polite"></div>
+<div class="count" id="count">0 of 90 numbers called</div>
+</div>
+</section>
+
+<div class="controls">
+<button class="b draw" id="draw">Draw a number</button>
+<button class="b" id="auto" aria-pressed="false">Auto draw</button>
+<select id="speed" aria-label="Auto draw speed"><option value="6">Every 6 s</option><option value="10" selected>Every 10 s</option><option value="15">Every 15 s</option></select>
+<select id="voice" aria-label="Voice"><option value="on">Voice on</option><option value="off">Voice off</option></select>
+<button class="b" id="undo">Undo</button>
+<button class="b" id="reset">New game</button>
+</div>
+
+<div class="last" id="last"></div>
+
+<h2>Called numbers</h2>
+<div class="board" id="board"></div>
+
+<footer>Printable tombola cards and more party games: <a href="https://www.etsy.com/shop/GameNightAtlas">GameNightAtlas on Etsy</a></footer>
+</div>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dq">
+<div class="card"><p id="dq">Start a new game? All called numbers will be cleared.</p>
+<button class="b" id="no">Keep playing</button> <button class="b yes" id="yes">New game</button></div>
+</div>
+
+<script>
+{
+const KEY='gna-napoli-tombola-v1';
+let called=[];
+try{const s=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(s))called=s.filter(n=>Number.isInteger(n)&&n>=1&&n<=90)}catch(e){}
+const $=id=>document.getElementById(id);
+const SM={"1": ["L'Italia", "Italy"], "2": ["'A criatura", "the little child"], "3": ["'A jatta", "the cat"], "4": ["'O puorco", "the pig"], "5": ["'A mano", "the hand"], "6": null, "7": null, "8": ["'A Maronna", "the Madonna"], "9": ["'A figliata", "the little ones"], "10": ["'E fasule", "the beans"], "11": ["'E surice", "the mice"], "12": ["'E surdate", "the soldiers"], "13": ["Sant'Antonio", "Saint Anthony"], "14": null, "15": ["'O guaglione", "the boy"], "16": null, "17": ["'A disgrazia", "bad luck"], "18": null, "19": ["'A resata", "the laugh"], "20": ["'A festa", "the party"], "21": null, "22": ["'O pazzo", "the madman"], "23": ["'O scemo", "the fool"], "24": ["'E gguardie", "the guards"], "25": ["Natale", "Christmas"], "26": ["Nanninella", "little Anna"], "27": ["'O cantero", "the chamber pot"], "28": null, "29": null, "30": null, "31": ["'O padrone 'e casa", "the landlord"], "32": ["'O capitone", "the Christmas eel"], "33": ["Ll'anne 'e Cristo", "Christ's age"], "34": ["'A capa", "the head"], "35": ["L'aucielluzzo", "the little bird"], "36": ["'E castagnelle", "the firecrackers"], "37": ["'O monaco", "the monk"], "38": null, "39": null, "40": null, "41": null, "42": ["'O ccafè", "the coffee"], "43": ["'A femmena 'ncoppa 'o balcone", "the lady on the balcony"], "44": ["'E ccancelle", "the jail"], "45": ["'O vino", "the wine"], "46": ["'E denare", "the money"], "47": null, "48": ["'O muorto che parla", "the dead man who talks"], "49": ["'O piezzo 'e carne", "the piece of meat"], "50": ["'O ppane", "the bread"], "51": ["'O ciardino", "the garden"], "52": ["'A mamma", "Mom"], "53": ["'O viecchio", "the old man"], "54": ["'O cappiello", "the hat"], "55": ["'A museca", "the music"], "56": ["'A caruta", "the fall"], "57": null, "58": ["'O paccotto", "the swindle"], "59": ["'E pile", "the hairs"], "60": ["Se lamenta", "the complainer"], "61": ["'O cacciatore", "the hunter"], "62": null, "63": ["'A sposa", "the bride"], "64": ["'A sciammeria", "the tailcoat"], "65": ["'O chianto", "the crying"], "66": ["'E ddoie zetelle", "the two spinsters"], "67": ["'O totano int' 'a chitarra", "the squid in the guitar"], "68": ["'A zuppa cotta", "the cooked soup"], "69": ["Sott' e 'ncoppa", "upside down"], "70": ["'O palazzo", "the palace"], "71": null, "72": ["'A meraviglia", "the wonder"], "73": ["'O spitale", "the hospital"], "74": ["'A rotta", "the grotto"], "75": ["Pullecenella", "Pulcinella"], "76": ["'A funtana", "the fountain"], "77": ["'E diavule", "the devils"], "78": ["'A bella figliola", "the pretty girl"], "79": ["'O mariuolo", "the thief"], "80": ["'A vocca", "the mouth"], "81": ["'E sciure", "the flowers"], "82": ["'A tavula 'mbandita", "the feast table"], "83": ["'O maletiempo", "bad weather"], "84": ["'A chiesa", "the church"], "85": ["Ll'aneme 'o priatorio", "the souls in purgatory"], "86": ["'A puteca", "the shop"], "87": ["'E perucchie", "the lice"], "88": ["'E casecavalle", "the caciocavallo cheeses"], "89": ["'A vecchia", "the old woman"], "90": ["'A paura", "fear"]};
+const tok=$('token'),bag=$('bag'),board=$('board');
+const flip=n=>{const m={0:'0',1:'1',6:'9',8:'8',9:'6'},d=String(n).split('');if(!d.every(x=>x in m))return false;const r=+d.reverse().map(x=>m[x]).join('');return r!==n&&r>=1&&r<=90};
+board.innerHTML=Array.from({length:90},(_,i)=>`<div class="n" id="n${i+1}">${i+1}</div>`).join('');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(called))}catch(e){}}
+function render(anim){
+ for(let i=1;i<=90;i++){const c=$('n'+i);c.className='n'+(called.includes(i)?' hit':'')}
+ const last=called[called.length-1];
+ if(last){$('n'+last).className='n now';tok.className='token';tok.innerHTML=flip(last)?`<u>${last}</u>`:String(last);
+  if(anim){void tok.offsetWidth;tok.classList.add('pop')}}
+ else{tok.className='token empty';tok.textContent='Tap the basket to draw the first number'}
+ const smv=last?SM[last]:null,smd=$('sm');
+ if(!last){smd.className='sm';smd.innerHTML=''}else if(smv){smd.className='sm';smd.innerHTML='<b>'+smv[1].charAt(0).toUpperCase()+smv[1].slice(1)+'</b><i>'+smv[0].replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</i>'}else{smd.className='sm gr';smd.innerHTML='<b>Grown-ups only! Just shout the number.</b>'}
+ $('count').textContent=called.length===90?'All 90 numbers called!':`${called.length} of 90 numbers called`;
+ const prev=called.slice(-6,-1).reverse();
+ $('last').innerHTML=prev.length?'Previous: '+prev.map(n=>`<span class="chip">${n}</span>`).join(''):'';
+ $('draw').disabled=called.length===90;$('undo').disabled=!called.length;
+}
+const ONES=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const words=n=>n<20?ONES[n]:TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:'');
+let enVoice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();const en=vs.filter(v=>/^en[-_]/i.test(v.lang||''));
+ enVoice=en.find(v=>/en[-_]US/i.test(v.lang)&&v.localService)||en.find(v=>/en[-_]US/i.test(v.lang))||en.find(v=>/en[-_]GB/i.test(v.lang))||en[0]||null}catch(e){}}
+function speak(n){
+ if($('voice').value==='off'||!('speechSynthesis' in window))return;
+ try{if(!enVoice)pickVoice();speechSynthesis.cancel();
+  const m=SM[n];const u=new SpeechSynthesisUtterance('Number '+words(n)+'.'+(m?' '+m[1].charAt(0).toUpperCase()+m[1].slice(1)+'!':''));u.lang='en-US';u.rate=.9;if(enVoice)u.voice=enVoice;speechSynthesis.speak(u)}catch(e){}
+}
+function draw(){
+ if(called.length>=90){stopAuto();return}
+ const left=[];for(let i=1;i<=90;i++)if(!called.includes(i))left.push(i);
+ const a=new Uint32Array(1);crypto.getRandomValues(a);const n=left[a[0]%left.length];
+ const svg=$('bagsvg');svg.classList.remove('shake');void svg.getBoundingClientRect();svg.classList.add('shake');
+ setTimeout(()=>{called.push(n);save();render(true);speak(n);if(called.length===90)stopAuto()},matchMedia('(prefers-reduced-motion: reduce)').matches?0:450);
+}
+let timer=null;
+function stopAuto(){clearInterval(timer);timer=null;$('auto').classList.remove('on');$('auto').setAttribute('aria-pressed','false');$('auto').textContent='Auto draw'}
+function startAuto(){draw();timer=setInterval(draw,+$('speed').value*1000);$('auto').classList.add('on');$('auto').setAttribute('aria-pressed','true');$('auto').textContent='Pause'}
+bag.addEventListener('click',draw);
+$('draw').addEventListener('click',draw);
+$('auto').addEventListener('click',()=>timer?stopAuto():startAuto());
+$('speed').addEventListener('change',()=>{if(timer){stopAuto();startAuto()}});
+$('undo').addEventListener('click',()=>{called.pop();save();render(false)});
+$('reset').addEventListener('click',()=>{stopAuto();$('dlg').classList.add('open');$('no').focus()});
+$('no').addEventListener('click',()=>$('dlg').classList.remove('open'));
+$('yes').addEventListener('click',()=>{called=[];save();render(false);$('dlg').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').classList.remove('open');if((e.key===' '||e.key==='Enter')&&e.target===document.body){e.preventDefault();draw()}});
+try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
+render(false);
+}
+</script>
+</body>
+</html>
