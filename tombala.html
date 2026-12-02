@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tombala Caller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,600;0,700;1,400&family=Bitter:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm family game night, festive but calm, big and readable across a living room
+   IDEA: the red velvet tombala bag on a green felt game table; tap it and a wooden token comes out
+   PICTURE: the bag and the drawn token, large, at the top
+   COLOUR and TYPE: felt green field, velvet red bag, gold trim, wooden tokens; Crimson Text titles, Bitter numbers
+   LAYOUT: modest title, stage (bag + token), controls, last calls, the 1-90 board */
+:root{color-scheme:light dark;
+ --bg:light-dark(#1F5D45,#0F3326);--felt2:light-dark(#18503B,#0B2A1F);
+ --ink:#FBF5EA;--soft:light-dark(#d9e8df,#b9cdc2);--red:#B3262E;--red2:#7E1A20;--gold:#D4A017;--gold2:#F2D27A;
+ --wood:#E9C891;--wood2:#C99A5B;--cell:light-dark(rgba(255,255,255,.10),rgba(255,255,255,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg),var(--felt2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(4vw,14px) 40px}
+header{display:flex;align-items:center;gap:12px}
+header svg{width:46px;height:46px;flex:none}
+h1{font:700 clamp(26px,4vw,38px)/1.05 "Crimson Text",Georgia,serif;margin:0;text-wrap:balance}
+.by{font:italic 400 15px "Crimson Text",Georgia,serif;color:var(--gold2)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,3vw,32px);align-items:center;margin-top:14px}
+.bagbox{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;border:0;background:none;padding:0;color:inherit}
+.bagbox svg{width:100%;max-width:400px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 18px 18px rgba(0,0,0,.35))}
+.bagbox:focus-visible{outline:3px solid var(--gold2);outline-offset:6px;border-radius:20px}
+.shake{animation:shake .6s ease-in-out}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+.result{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.token{width:clamp(170px,30vw,270px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle at 35% 30%,#F6DFB5,var(--wood) 45%,var(--wood2));
+ box-shadow:inset 0 -10px 18px rgba(120,70,20,.35),inset 0 6px 10px rgba(255,255,255,.45),0 16px 30px rgba(0,0,0,.35);
+ border:6px solid #b8864a;color:#3a2410;font:800 clamp(72px,13vw,124px)/1 Bitter,Georgia,serif;position:relative}
+.token.empty{color:#8b6a43;font-size:clamp(20px,3vw,26px);font-family:"Crimson Text",Georgia,serif;font-weight:600;padding:20px}
+.token u{text-decoration-thickness:6px;text-underline-offset:10px}
+.pop{animation:pop .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:translateY(40px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+.count{color:var(--soft);font-size:15px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0 6px}
+button.b,select{font:600 16px Inter,system-ui,sans-serif;min-height:46px;border-radius:12px;padding:0 18px;border:2px solid var(--gold);background:transparent;color:var(--ink);cursor:pointer}
+select{padding-right:10px}
+select option{color:#222}
+button.draw{background:var(--red);border-color:var(--gold);font-size:19px;padding:0 30px;box-shadow:0 6px 0 var(--red2)}
+button.draw:active{transform:translateY(3px);box-shadow:0 3px 0 var(--red2)}
+button.b:focus-visible,select:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+button.on{background:var(--gold);color:#2b1a05}
+button:disabled{opacity:.45;cursor:default}
+.last{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:14px 0 4px;color:var(--soft);font-size:15px}
+.chip{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--wood);color:#3a2410;font:800 18px Bitter,serif;border:3px solid #b8864a}
+h2{font:700 24px/1.1 "Crimson Text",Georgia,serif;margin:28px auto 10px;max-width:720px}
+.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-width:720px;margin:0 auto}
+.n{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--cell);color:var(--soft);font:700 clamp(13px,2.2vw,20px) Bitter,serif;transition:background .3s}
+.n.hit{background:var(--gold);color:#2b1a05}
+.n.now{background:var(--red);color:#fff;box-shadow:0 0 0 3px var(--gold2)}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:20px;z-index:5}
+.dlg.open{display:grid}
+.card{background:#FBF5EA;color:#222;border-radius:18px;padding:24px;max-width:360px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.card p{margin:0 0 18px;font-size:17px}
+.card .b{color:#222;border-color:#B3262E}
+.card .yes{background:#B3262E;color:#fff}
+.done{font:700 22px "Crimson Text",serif;color:var(--gold2)}
+footer{margin-top:30px;text-align:center;color:var(--soft);font-size:14px}
+footer a{color:var(--gold2)}
+@media(max-width:600px){.stage{grid-template-columns:1fr}.bagbox svg{max-width:260px}.board{gap:4px}}
+@media(prefers-reduced-motion:reduce){.shake,.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg viewBox="50 50 900 900" aria-hidden="true"><g><circle cx="500" cy="500" r="445" fill="#14213D"/>
+  <circle cx="500" cy="500" r="430" fill="none" stroke="#D4A017" stroke-width="10"/>
+  <circle cx="500" cy="500" r="410" fill="none" stroke="#D4A017" stroke-width="3" opacity="0.7"/>
+  <!-- desk globe -->
+  <g fill="none" stroke="#D4A017" stroke-linecap="round">
+    <!-- stand -->
+    <path d="M 435 735 L 435 790" stroke-width="22"/>
+    <path d="M 330 815 Q 435 770 540 815" stroke-width="22"/>
+    <!-- meridian ring -->
+    <path d="M 640 240 A 270 270 0 1 1 250 650" stroke-width="16" transform="rotate(8 435 455)"/>
+  </g>
+  <g transform="translate(435,455) rotate(-22)">
+    <circle r="215" fill="#1E2F55" stroke="#D4A017" stroke-width="14"/>
+    <g fill="#D4A017">
+      <!-- stylised continents -->
+      <path d="M -150 -95 C -120 -150 -40 -165 -10 -125 C 15 -95 -30 -70 -55 -45 C -80 -20 -60 25 -95 30 C -140 35 -175 -40 -150 -95 Z"/>
+      <path d="M -70 55 C -40 40 0 60 -10 100 C -20 140 -50 185 -75 175 C -95 150 -100 75 -70 55 Z"/>
+      <path d="M 40 -150 C 90 -170 160 -130 170 -80 C 180 -40 140 -30 110 -45 C 85 -55 90 -20 60 -15 C 30 -10 20 -60 30 -95 C 33 -120 20 -140 40 -150 Z"/>
+      <path d="M 70 20 C 110 5 165 25 175 70 C 185 115 140 150 110 135 C 80 120 50 50 70 20 Z"/>
+    </g>
+    <ellipse rx="215" ry="70" fill="none" stroke="#F2D27A" stroke-width="5" opacity="0.6"/>
+  </g>
+  <!-- die -->
+  <g transform="translate(675,665) rotate(-12)">
+    <rect x="-135" y="-135" width="270" height="270" rx="44" fill="#14213D"/>
+    <rect x="-115" y="-115" width="230" height="230" rx="36" fill="#FBF5EA" stroke="#D4A017" stroke-width="10"/>
+    <g fill="#B3262E">
+      <circle cx="-56" cy="-56" r="22"/><circle cx="56" cy="-56" r="22"/>
+      <circle cx="0" cy="0" r="22"/>
+      <circle cx="-56" cy="56" r="22"/><circle cx="56" cy="56" r="22"/>
+    </g>
+  </g>
+  <!-- stars -->
+  <g fill="#F2D27A">
+    <path transform="translate(770,235) scale(1.6)" d="M0,-30 L7,-9 L29,-9 L11,4 L18,26 L0,12 L-18,26 L-11,4 L-29,-9 L-7,-9 Z"/>
+    <path transform="translate(205,250) scale(0.8)" d="M0,-30 L7,-9 L29,-9 L11,4 L18,26 L0,12 L-18,26 L-11,4 L-29,-9 L-7,-9 Z"/>
+  </g>
+  <circle cx="845" cy="360" r="8" fill="#FBF5EA"/>
+  <circle cx="160" cy="520" r="6" fill="#FBF5EA"/>
+  <circle cx="640" cy="150" r="5" fill="#FBF5EA"/>
+</g></svg>
+<div><h1>Tombala Caller</h1><div class="by">by GameNightAtlas</div></div>
+</header>
+
+<section class="stage">
+<button class="bagbox" id="bag" aria-label="Draw a number from the bag">
+<svg viewBox="0 0 400 420" id="bagsvg">
+<defs>
+<radialGradient id="vel" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#D2353D"/><stop offset=".55" stop-color="#B3262E"/><stop offset="1" stop-color="#6E141A"/></radialGradient>
+<linearGradient id="nk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#C42E36"/><stop offset="1" stop-color="#7E1A20"/></linearGradient>
+<radialGradient id="tk" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#F6DFB5"/><stop offset="1" stop-color="#C99A5B"/></radialGradient>
+<g id="flake" stroke="#D4A017" stroke-width="5" stroke-linecap="round" fill="none"><path d="M0-28V28M-24-14L24 14M-24 14L24-14M0-28l-7-7M0-28l7-7M0 28l-7 7M0 28l7 7"/></g>
+</defs>
+<ellipse cx="200" cy="402" rx="150" ry="14" fill="rgba(0,0,0,.25)"/>
+<path d="M120 150 C40 200 30 330 80 380 C130 420 270 420 320 380 C370 330 360 200 280 150 Z" fill="url(#vel)"/>
+<path d="M150 175 C110 230 105 320 130 380" stroke="#7E1A20" stroke-width="6" fill="none" opacity=".5"/>
+<path d="M255 175 C300 230 305 320 280 380" stroke="#7E1A20" stroke-width="6" fill="none" opacity=".45"/>
+<ellipse cx="200" cy="112" rx="98" ry="30" fill="#5c1015"/>
+<g transform="translate(0,-6)">
+<circle cx="168" cy="104" r="26" fill="url(#tk)" stroke="#b8864a" stroke-width="3"/>
+<circle cx="222" cy="98" r="26" fill="url(#tk)" stroke="#b8864a" stroke-width="3"/>
+<circle cx="196" cy="118" r="26" fill="url(#tk)" stroke="#b8864a" stroke-width="3"/>
+</g>
+<path d="M98 112 C110 150 125 160 130 165 L270 165 C275 160 290 150 302 112 C270 140 130 140 98 112 Z" fill="url(#nk)"/>
+<path d="M118 160 Q200 182 282 160" stroke="#D4A017" stroke-width="9" fill="none" stroke-linecap="round"/>
+<path d="M150 170 C135 205 128 225 122 250" stroke="#D4A017" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M250 170 C265 205 272 225 278 250" stroke="#D4A017" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M112 248 l20 0 l-4 40 l-12 0 Z" fill="#D4A017"/><circle cx="122" cy="248" r="9" fill="#F2D27A"/>
+<path d="M268 248 l20 0 l-4 40 l-12 0 Z" fill="#D4A017"/><circle cx="278" cy="248" r="9" fill="#F2D27A"/>
+<use href="#flake" x="200" y="285"/>
+<path d="M150 285 q-25 -12 -40 6 M250 285 q25 -12 40 6" stroke="#D4A017" stroke-width="5" fill="none" stroke-linecap="round"/>
+</svg>
+</button>
+<div class="result">
+<div class="token empty" id="token" aria-live="polite">Tap the bag to draw the first number</div>
+<div class="count" id="count">0 of 90 numbers called</div>
+</div>
+</section>
+
+<div class="controls">
+<button class="b draw" id="draw">Draw a number</button>
+<button class="b" id="auto" aria-pressed="false">Auto draw</button>
+<select id="speed" aria-label="Auto draw speed"><option value="6">Every 6 s</option><option value="10" selected>Every 10 s</option><option value="15">Every 15 s</option></select>
+<select id="voice" aria-label="Voice"><option value="on">Voice on</option><option value="off">Voice off</option></select>
+<button class="b" id="undo">Undo</button>
+<button class="b" id="reset">New game</button>
+</div>
+
+<div class="last" id="last"></div>
+
+<h2>Called numbers</h2>
+<div class="board" id="board"></div>
+
+<footer>Printable tombala cards and more party games: <a href="https://www.etsy.com/shop/GameNightAtlas">GameNightAtlas on Etsy</a></footer>
+</div>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dq">
+<div class="card"><p id="dq">Start a new game? All called numbers will be cleared.</p>
+<button class="b" id="no">Keep playing</button> <button class="b yes" id="yes">New game</button></div>
+</div>
+
+<script>
+{
+const KEY='gna-tombala-v1';
+let called=[];
+try{const s=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(s))called=s.filter(n=>Number.isInteger(n)&&n>=1&&n<=90)}catch(e){}
+const $=id=>document.getElementById(id);
+const tok=$('token'),bag=$('bag'),board=$('board');
+const flip=n=>{const m={0:'0',1:'1',6:'9',8:'8',9:'6'},d=String(n).split('');if(!d.every(x=>x in m))return false;const r=+d.reverse().map(x=>m[x]).join('');return r!==n&&r>=1&&r<=90};
+board.innerHTML=Array.from({length:90},(_,i)=>`<div class="n" id="n${i+1}">${i+1}</div>`).join('');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(called))}catch(e){}}
+function render(anim){
+ for(let i=1;i<=90;i++){const c=$('n'+i);c.className='n'+(called.includes(i)?' hit':'')}
+ const last=called[called.length-1];
+ if(last){$('n'+last).className='n now';tok.className='token';tok.innerHTML=flip(last)?`<u>${last}</u>`:String(last);
+  if(anim){void tok.offsetWidth;tok.classList.add('pop')}}
+ else{tok.className='token empty';tok.textContent='Tap the bag to draw the first number'}
+ $('count').textContent=called.length===90?'All 90 numbers called!':`${called.length} of 90 numbers called`;
+ const prev=called.slice(-6,-1).reverse();
+ $('last').innerHTML=prev.length?'Previous: '+prev.map(n=>`<span class="chip">${n}</span>`).join(''):'';
+ $('draw').disabled=called.length===90;$('undo').disabled=!called.length;
+}
+const ONES=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const words=n=>n<20?ONES[n]:TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:'');
+let enVoice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();const en=vs.filter(v=>/^en[-_]/i.test(v.lang||''));
+ enVoice=en.find(v=>/en[-_]US/i.test(v.lang)&&v.localService)||en.find(v=>/en[-_]US/i.test(v.lang))||en.find(v=>/en[-_]GB/i.test(v.lang))||en[0]||null}catch(e){}}
+function speak(n){
+ if($('voice').value==='off'||!('speechSynthesis' in window))return;
+ try{if(!enVoice)pickVoice();speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance('Number '+words(n)+'.');u.lang='en-US';u.rate=.9;if(enVoice)u.voice=enVoice;speechSynthesis.speak(u)}catch(e){}
+}
+function draw(){
+ if(called.length>=90){stopAuto();return}
+ const left=[];for(let i=1;i<=90;i++)if(!called.includes(i))left.push(i);
+ const a=new Uint32Array(1);crypto.getRandomValues(a);const n=left[a[0]%left.length];
+ const svg=$('bagsvg');svg.classList.remove('shake');void svg.getBoundingClientRect();svg.classList.add('shake');
+ setTimeout(()=>{called.push(n);save();render(true);speak(n);if(called.length===90)stopAuto()},matchMedia('(prefers-reduced-motion: reduce)').matches?0:450);
+}
+let timer=null;
+function stopAuto(){clearInterval(timer);timer=null;$('auto').classList.remove('on');$('auto').setAttribute('aria-pressed','false');$('auto').textContent='Auto draw'}
+function startAuto(){draw();timer=setInterval(draw,+$('speed').value*1000);$('auto').classList.add('on');$('auto').setAttribute('aria-pressed','true');$('auto').textContent='Pause'}
+bag.addEventListener('click',draw);
+$('draw').addEventListener('click',draw);
+$('auto').addEventListener('click',()=>timer?stopAuto():startAuto());
+$('speed').addEventListener('change',()=>{if(timer){stopAuto();startAuto()}});
+$('undo').addEventListener('click',()=>{called.pop();save();render(false)});
+$('reset').addEventListener('click',()=>{stopAuto();$('dlg').classList.add('open');$('no').focus()});
+$('no').addEventListener('click',()=>$('dlg').classList.remove('open'));
+$('yes').addEventListener('click',()=>{called=[];save();render(false);$('dlg').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').classList.remove('open');if((e.key===' '||e.key==='Enter')&&e.target===document.body){e.preventDefault();draw()}});
+try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
+render(false);
+}
+</script>
+</body>
+</html>
