@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Charades Card Draw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Crimson+Text:ital,wght@0,700;1,400&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: retro 1960s Christmas living room party, playful and loud
+   IDEA: a hidden card only the actor sees, a big 60-second timer, a two-team scoreboard
+   COLOUR and TYPE: warm cream field, coral and mint team colours, charcoal text; Archivo Black for cards, Inter for labels */
+:root{color-scheme:light;--bg:#FCE7C2;--bg2:#F6D9A8;--ink:#2E2B2A;--soft:#5C5652;--coral:#E2786A;--coral2:#B95A4D;--mint:#6FA889;--mint2:#4E8468;--orange:#E59A3C;--card:#FFFDF8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#FFF3DC,var(--bg) 55%,var(--bg2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(4vw,14px) 40px}
+header{display:flex;align-items:center;gap:12px}
+header svg{width:46px;height:46px;flex:none}
+h1{font:400 clamp(22px,4vw,32px)/1.05 "Archivo Black",Inter,sans-serif;margin:0;color:var(--coral)}
+.by{font:italic 400 15px "Crimson Text",Georgia,serif;color:var(--mint2)}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.team{border-radius:18px;padding:12px 14px;background:rgba(255,255,255,.6);border:3px solid transparent;text-align:center}
+.team.on{border-color:currentColor;background:#fff}
+.t1{color:var(--mint2)}.t2{color:var(--coral2)}
+.team input{font:700 16px Inter,sans-serif;color:inherit;background:transparent;border:0;border-bottom:2px dashed currentColor;text-align:center;width:100%;padding:2px}
+.team b{display:block;font:400 clamp(36px,8vw,52px)/1.1 "Archivo Black",sans-serif;color:var(--ink)}
+.turn{font:700 13px Inter;letter-spacing:.08em;text-transform:uppercase;opacity:0}
+.team.on .turn{opacity:1}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:14px}
+select,button.b{font:600 15px Inter,sans-serif;min-height:46px;border-radius:12px;padding:0 16px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:18px}
+.card{width:min(340px,90vw);min-height:230px;border-radius:26px;background:var(--card);box-shadow:0 14px 28px rgba(92,60,30,.18);display:flex;flex-direction:column;overflow:hidden;border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
+.card .top{display:flex;justify-content:space-between;padding:10px 16px;color:#fff;font:700 13px Inter;letter-spacing:.1em}
+.card .w{flex:1;display:grid;place-items:center;padding:18px;font:400 clamp(26px,6vw,34px)/1.15 "Archivo Black",sans-serif;text-align:center}
+.card.hidden .w{font:italic 400 24px "Crimson Text",Georgia,serif;color:var(--soft)}
+.lv-easy .top{background:var(--mint)}.lv-medium .top{background:var(--orange)}.lv-hard .top{background:var(--coral)}.lv-none .top{background:var(--soft)}
+.flip{animation:flip .45s ease}
+@keyframes flip{0%{transform:rotateY(90deg)}100%{transform:none}}
+.clock{font:400 clamp(56px,14vw,88px)/1 "Archivo Black",sans-serif;font-variant-numeric:tabular-nums}
+.clock.low{color:var(--coral)}
+button.go{font:700 19px Inter,sans-serif;min-height:56px;border-radius:14px;padding:0 26px;border:0;color:#fff;cursor:pointer}
+.draw{background:var(--ink);box-shadow:0 6px 0 #000}
+.yes{background:var(--mint);box-shadow:0 6px 0 var(--mint2)}
+.skip{background:var(--orange);box-shadow:0 6px 0 #b8762a}
+button.go:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.msg{min-height:26px;color:var(--soft);text-align:center}
+.over{display:none;position:fixed;inset:0;background:rgba(46,43,42,.92);color:#fff;z-index:9;place-items:center;text-align:center;padding:24px}
+.over.open{display:grid}
+.over b{display:block;font:400 clamp(40px,9vw,70px)/1.05 "Archivo Black",sans-serif;color:var(--bg)}
+.over .go{background:var(--coral);margin-top:14px}
+footer{margin-top:30px;text-align:center;color:var(--soft);font-size:14px}
+footer a{color:var(--coral2)}
+@media(prefers-reduced-motion:reduce){.flip{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg viewBox="50 50 900 900" aria-hidden="true"><g><circle cx="500" cy="500" r="445" fill="#14213D"/>
+  <circle cx="500" cy="500" r="430" fill="none" stroke="#D4A017" stroke-width="10"/>
+  <circle cx="500" cy="500" r="410" fill="none" stroke="#D4A017" stroke-width="3" opacity="0.7"/>
+  <!-- desk globe -->
+  <g fill="none" stroke="#D4A017" stroke-linecap="round">
+    <!-- stand -->
+    <path d="M 435 735 L 435 790" stroke-width="22"/>
+    <path d="M 330 815 Q 435 770 540 815" stroke-width="22"/>
+    <!-- meridian ring -->
+    <path d="M 640 240 A 270 270 0 1 1 250 650" stroke-width="16" transform="rotate(8 435 455)"/>
+  </g>
+  <g transform="translate(435,455) rotate(-22)">
+    <circle r="215" fill="#1E2F55" stroke="#D4A017" stroke-width="14"/>
+    <g fill="#D4A017">
+      <!-- stylised continents -->
+      <path d="M -150 -95 C -120 -150 -40 -165 -10 -125 C 15 -95 -30 -70 -55 -45 C -80 -20 -60 25 -95 30 C -140 35 -175 -40 -150 -95 Z"/>
+      <path d="M -70 55 C -40 40 0 60 -10 100 C -20 140 -50 185 -75 175 C -95 150 -100 75 -70 55 Z"/>
+      <path d="M 40 -150 C 90 -170 160 -130 170 -80 C 180 -40 140 -30 110 -45 C 85 -55 90 -20 60 -15 C 30 -10 20 -60 30 -95 C 33 -120 20 -140 40 -150 Z"/>
+      <path d="M 70 20 C 110 5 165 25 175 70 C 185 115 140 150 110 135 C 80 120 50 50 70 20 Z"/>
+    </g>
+    <ellipse rx="215" ry="70" fill="none" stroke="#F2D27A" stroke-width="5" opacity="0.6"/>
+  </g>
+  <!-- die -->
+  <g transform="translate(675,665) rotate(-12)">
+    <rect x="-135" y="-135" width="270" height="270" rx="44" fill="#14213D"/>
+    <rect x="-115" y="-115" width="230" height="230" rx="36" fill="#FBF5EA" stroke="#D4A017" stroke-width="10"/>
+    <g fill="#B3262E">
+      <circle cx="-56" cy="-56" r="22"/><circle cx="56" cy="-56" r="22"/>
+      <circle cx="0" cy="0" r="22"/>
+      <circle cx="-56" cy="56" r="22"/><circle cx="56" cy="56" r="22"/>
+    </g>
+  </g>
+  <!-- stars -->
+  <g fill="#F2D27A">
+    <path transform="translate(770,235) scale(1.6)" d="M0,-30 L7,-9 L29,-9 L11,4 L18,26 L0,12 L-18,26 L-11,4 L-29,-9 L-7,-9 Z"/>
+    <path transform="translate(205,250) scale(0.8)" d="M0,-30 L7,-9 L29,-9 L11,4 L18,26 L0,12 L-18,26 L-11,4 L-29,-9 L-7,-9 Z"/>
+  </g>
+  <circle cx="845" cy="360" r="8" fill="#FBF5EA"/>
+  <circle cx="160" cy="520" r="6" fill="#FBF5EA"/>
+  <circle cx="640" cy="150" r="5" fill="#FBF5EA"/>
+</g></svg>
+<div><h1>Christmas Charades</h1><div class="by">by GameNightAtlas</div></div>
+</header>
+<div class="teams">
+ <div class="team t1 on" id="team0"><div class="turn">Your turn</div><input id="name0" value="Team Elf" aria-label="Team 1 name"><b id="score0">0</b></div>
+ <div class="team t2" id="team1"><div class="turn">Your turn</div><input id="name1" value="Team Snowman" aria-label="Team 2 name"><b id="score1">0</b></div>
+</div>
+<div class="row">
+ <select id="level" aria-label="Card level"><option value="mixed">Mixed levels</option><option value="easy">Easy (1 pt)</option><option value="medium">Medium (2 pts)</option><option value="hard">Hard (3 pts)</option></select>
+ <select id="secs" aria-label="Timer"><option value="30">30 seconds</option><option value="60" selected>60 seconds</option><option value="90">90 seconds</option></select>
+</div>
+<div class="stage">
+ <button class="card lv-none hidden" id="card" aria-live="polite"><div class="top"><span id="lv">READY?</span><span id="pts"></span></div><div class="w" id="word">Hand the phone to the actor, then tap Draw a card</div></button>
+ <div class="clock" id="clock">1:00</div>
+ <div class="row" style="margin-top:0">
+  <button class="go draw" id="draw">Draw a card</button>
+  <button class="go yes" id="got" disabled>Got it!</button>
+  <button class="go skip" id="skip" disabled>Skip</button>
+ </div>
+ <div class="msg" id="msg"></div>
+ <div class="row"><button class="b" id="pass">Switch team</button><button class="b" id="reset">New game</button></div>
+</div>
+<footer>Printable party games from around the world: <a href="https://www.etsy.com/shop/GameNightAtlas">GameNightAtlas on Etsy</a></footer>
+</div>
+<div class="over" id="over" role="dialog" aria-modal="true" aria-labelledby="ot"><div><b id="ot">Time's up!</b><p id="op" style="font-size:20px"></p><button class="go" id="close">Next team</button></div></div>
+<script>
+const WORDS={"easy": ["Snowman", "Reindeer", "Santa Claus", "Christmas tree", "Snowball fight", "Opening a present", "Wrapping a gift", "Hanging a stocking", "Ice skating", "Sledding", "Eating a cookie", "Drinking hot cocoa", "Candy cane", "Ringing a bell", "Snowflake", "Penguin", "Polar bear", "Elf", "Gingerbread man", "Shoveling snow", "Putting on mittens", "Snow angel", "Singing carols", "Decorating the tree", "Baking cookies", "Toy train", "Teddy bear", "Angel", "Fireplace", "Lighting a candle", "Shaking a snow globe", "Sleigh ride", "Skiing", "Hugging grandma", "Catching snowflakes", "Feeding the reindeer", "Waiting for Santa", "Wearing a Santa hat", "Blowing on cold hands", "Rocking horse", "Christmas morning", "Jumping in the snow", "Cozy blanket", "Toy soldier", "Bow on a present", "Christmas lights", "Nutcracker", "Snowplow"], "medium": ["Untangling the lights", "Stuck in the chimney", "Burning the cookies", "Slipping on ice", "Kissing under the mistletoe", "Ugly Christmas sweater", "Last-minute shopping", "Hiding a present", "Shaking a gift to guess it", "Flying reindeer", "Santa's workshop", "Elf making toys", "Carrying a heavy tree", "Re-gifting a present", "Snowed in", "Ice fishing", "Gingerbread house", "Putting up the star", "Christmas dinner", "Carving the turkey", "Advent calendar", "Eating too much", "New Year's countdown", "Fireworks", "Making a toast", "Snowboarding", "Catching a falling ornament", "Wrapping paper everywhere", "Sending a Christmas card", "Mailing a package", "Stepping on a toy", "Asleep on the couch", "Family photo", "Matching pajamas", "Marshmallows in cocoa", "Frozen nose", "Sneaking a cookie", "Assembling a toy", "Batteries not included", "Santa's sleigh", "Christmas parade", "Christmas karaoke", "Making a wish", "Walking in a snowstorm", "Gift exchange", "Tired Santa", "Kids waking up too early", "Melting snowman"], "hard": ["Christmas spirit", "Holiday traffic jam", "Returning a gift", "Line at the post office", "Silent night", "Northern lights", "North Pole", "Naughty or nice list", "Peace on earth", "Christmas miracle", "Holiday budget", "Office Christmas party", "Secret Santa", "Black Friday", "Boxing Day", "Family reunion", "Snow day", "Frostbite", "Avalanche", "Hibernating bear", "Eggnog", "Fruitcake nobody eats", "Dashing through the snow", "Season's greetings", "New Year's resolution", "Breaking a resolution", "Cozy movie night", "Holiday flight delay", "Santa on a diet", "Rooftop landing", "Wrapping a bicycle", "Building furniture on Christmas Eve", "Writing thank-you notes", "Christmas market", "Mulled wine", "Elves on strike", "Lost reindeer", "Snowy village", "Roasting chestnuts", "Carolers at the door", "A gift that's too small", "Second dessert regret", "Midnight snack", "Shortest day of the year", "Night train in the snow", "Christmas around the world", "Countdown to midnight", "Opening gifts in slow motion"]};
+const PTS={easy:1,medium:2,hard:3};
+const $=id=>document.getElementById(id);
+let team=0,scores=[0,0],decks={},cur=null,shown=false,left=0,iv=null,lock=null,ac=null;
+function rnd(n){return Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*n)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function next(lv){if(lv==='mixed')lv=['easy','medium','hard'][rnd(3)];if(!decks[lv]||!decks[lv].length)decks[lv]=shuffle(WORDS[lv]);return{lv,w:decks[lv].pop()}}
+function tone(f,d,t=0,type='sine',g=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,ac.currentTime+t);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+d);o.connect(v).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+d)}catch(e){}}
+async function awake(on){try{if(on&&'wakeLock' in navigator)lock=await navigator.wakeLock.request('screen');else if(lock){lock.release();lock=null}}catch(e){}}
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function drawClock(){$('clock').textContent=fmt(left);$('clock').classList.toggle('low',left<=10&&iv!==null)}
+function showCard(){const c=$('card');c.className='card lv-'+cur.lv+(shown?'':' hidden');$('lv').textContent=cur.lv.toUpperCase();$('pts').textContent=PTS[cur.lv]+(PTS[cur.lv]>1?' POINTS':' POINT');
+ $('word').textContent=shown?cur.w:'Tap to reveal. Only the actor looks!';c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip')}
+function setTeam(t){team=t;$('team0').classList.toggle('on',t===0);$('team1').classList.toggle('on',t===1)}
+function stopTimer(){clearInterval(iv);iv=null;awake(false);drawClock()}
+function startTimer(){left=parseInt($('secs').value);iv=setInterval(()=>{left--;if(left<=5&&left>0)tone(880,.12,0,'square',.08);if(left<=0){left=0;timeUp()}drawClock()},1000);awake(true);drawClock()}
+function endTurn(){stopTimer();cur=null;shown=false;$('got').disabled=true;$('skip').disabled=true;$('draw').disabled=false;
+ const c=$('card');c.className='card lv-none hidden';$('lv').textContent='READY?';$('pts').textContent='';$('word').textContent='Hand the phone to the next actor, then tap Draw a card';left=parseInt($('secs').value);drawClock()}
+function timeUp(){const missed=cur&&shown?cur.w:'';stopTimer();[523,659,784,1047].forEach((f,i)=>tone(f,.6,i*.15,'triangle',.2));
+ $('op').textContent=missed?'The answer was: '+missed:'';$('over').classList.add('open');endTurn();setTeam(1-team)}
+$('draw').onclick=()=>{cur=next($('level').value);shown=false;showCard();$('draw').disabled=true;$('skip').disabled=false;$('got').disabled=true;$('msg').textContent=$('name'+team).value+': tap the card to see it.'};
+$('card').onclick=()=>{if(!cur||shown)return;shown=true;showCard();$('got').disabled=false;if(iv===null)startTimer();$('msg').textContent='Act it out! No talking.'};
+$('skip').onclick=()=>{if(!cur)return;cur=next($('level').value);shown=false;showCard();$('got').disabled=true;$('msg').textContent='Skipped. Tap the new card to see it.'};
+$('got').onclick=()=>{if(!cur||!shown)return;const p=PTS[cur.lv];scores[team]+=p;$('score'+team).textContent=scores[team];tone(660,.2,0,'triangle');tone(990,.35,.12,'triangle');
+ $('msg').textContent='+'+p+' for '+$('name'+team).value+'! Next team.';endTurn();setTeam(1-team)};
+$('pass').onclick=()=>{endTurn();setTeam(1-team);$('msg').textContent=''};
+$('reset').onclick=()=>{endTurn();scores=[0,0];$('score0').textContent=0;$('score1').textContent=0;decks={};setTeam(0);$('msg').textContent='New game! Good luck.'};
+$('close').onclick=()=>$('over').classList.remove('open');
+$('secs').onchange=()=>{if(iv===null){left=parseInt($('secs').value);drawClock()}};
+left=60;drawClock();
+</script>
+</body>
+</html>
