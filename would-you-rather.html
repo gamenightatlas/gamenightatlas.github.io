@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Would You Rather</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Crimson+Text:ital,wght@0,700;1,400&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a cosy, giggly family evening; soft clay-toy Christmas world
+   IDEA: one question at a time, two big A/B buttons for the group to vote, then the split as bars
+   COLOUR and TYPE: lavender field, plum text, peach for A and lavender-purple for B; Archivo Black for the big words, Inter labels */
+:root{color-scheme:light;--bg:#E9DAF1;--bg2:#D7BFE6;--ink:#3B2340;--soft:#6B5670;--plum:#6E2F70;--peach:#EE9A6E;--peachD:#C8724A;--lav:#A57FC2;--lavD:#7E58A0;--card:#FFFDFB}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#F6EEFA,var(--bg) 55%,var(--bg2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding:16px max(4vw,14px) 40px}
+header{display:flex;align-items:center;gap:12px}
+header svg{width:46px;height:46px;flex:none}
+h1{font:400 clamp(22px,4vw,32px)/1.05 "Archivo Black",Inter,sans-serif;margin:0;color:var(--plum)}
+.by{font:italic 400 15px "Crimson Text",Georgia,serif;color:var(--lavD)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:14px}
+select,button.b{font:600 15px Inter,sans-serif;min-height:46px;border-radius:12px;padding:0 16px;border:2px solid var(--plum);background:transparent;color:var(--plum);cursor:pointer}
+.q{margin:18px auto 0;max-width:560px;background:var(--card);border-radius:26px;box-shadow:0 14px 28px rgba(80,40,90,.16);padding:18px}
+.q .cat{display:inline-block;font:700 12px Inter;letter-spacing:.12em;color:#fff;background:var(--plum);border-radius:999px;padding:4px 12px}
+.q .w{font:italic 400 22px "Crimson Text",Georgia,serif;color:var(--soft);text-align:center;margin:10px 0 8px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;padding:16px;text-align:left;font:700 clamp(17px,4.4vw,21px)/1.25 Inter;color:var(--ink);cursor:pointer;position:relative;overflow:hidden}
+.opt .l{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:400 20px "Archivo Black",sans-serif}
+.opt .t{position:relative}
+.opt .bar{position:absolute;inset:0 auto 0 0;width:0;transition:width .6s ease;opacity:.35}
+.opt .pct{margin-left:auto;font:400 22px "Archivo Black",sans-serif;position:relative;display:none}
+.a{background:#FCE7DA}.a .l,.a .bar{background:var(--peach)}
+.b2{background:#EFE4F6}.b2 .l,.b2 .bar{background:var(--lav)}
+.or{text-align:center;font:400 16px "Archivo Black",sans-serif;margin:8px 0}
+.opt:active{transform:scale(.98)}
+.shown .pct{display:block}
+.votes{text-align:center;color:var(--soft);font-weight:600;margin-top:12px}
+button.go{font:700 19px Inter,sans-serif;min-height:56px;border-radius:14px;padding:0 26px;border:0;color:#fff;cursor:pointer}
+.next{background:var(--plum);box-shadow:0 6px 0 #4a1c4b}
+.res{background:var(--peach);box-shadow:0 6px 0 var(--peachD)}
+button.go:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+.pop{animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{0%{transform:scale(.92);opacity:0}100%{transform:none;opacity:1}}
+footer{margin-top:30px;text-align:center;color:var(--soft);font-size:14px}
+footer a{color:var(--plum)}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.opt .bar{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg viewBox="50 50 900 900" aria-hidden="true"><g><circle cx="500" cy="500" r="445" fill="#14213D"/>
+  <circle cx="500" cy="500" r="430" fill="none" stroke="#D4A017" stroke-width="10"/>
+  <circle cx="500" cy="500" r="410" fill="none" stroke="#D4A017" stroke-width="3" opacity="0.7"/>
+  <!-- desk globe -->
+  <g fill="none" stroke="#D4A017" stroke-linecap="round">
+    <!-- stand -->
+    <path d="M 435 735 L 435 790" stroke-width="22"/>
+    <path d="M 330 815 Q 435 770 540 815" stroke-width="22"/>
+    <!-- meridian ring -->
+    <path d="M 640 240 A 270 270 0 1 1 250 650" stroke-width="16" transform="rotate(8 435 455)"/>
+  </g>
+  <g transform="translate(435,455) rotate(-22)">
+    <circle r="215" fill="#1E2F55" stroke="#D4A017" stroke-width="14"/>
+    <g fill="#D4A017">
+      <!-- stylised continents -->
+      <path d="M -150 -95 C -120 -150 -40 -165 -10 -125 C 15 -95 -30 -70 -55 -45 C -80 -20 -60 25 -95 30 C -140 35 -175 -40 -150 -95 Z"/>
+      <path d="M -70 55 C -40 40 0 60 -10 100 C -20 140 -50 185 -75 175 C -95 150 -100 75 -70 55 Z"/>
+      <path d="M 40 -150 C 90 -170 160 -130 170 -80 C 180 -40 140 -30 110 -45 C 85 -55 90 -20 60 -15 C 30 -10 20 -60 30 -95 C 33 -120 20 -140 40 -150 Z"/>
+      <path d="M 70 20 C 110 5 165 25 175 70 C 185 115 140 150 110 135 C 80 120 50 50 70 20 Z"/>
+    </g>
+    <ellipse rx="215" ry="70" fill="none" stroke="#F2D27A" stroke-width="5" opacity="0.6"/>
+  </g>
+  <!-- die -->
+  <g transform="translate(675,665) rotate(-12)">
+    <rect x="-135" y="-135" width="270" height="270" rx="44" fill="#14213D"/>
+    <rect x="-115" y="-115" width="230" height="230" rx="36" fill="#FBF5EA" stroke="#D4A017" stroke-width="10"/>
+    <g fill="#B3262E">
+      <circle cx="-56" cy="-56" r="22"/><circle cx="56" cy="-56" r="22"/>
+      <circle cx="0" cy="0" r="22"/>
+      <circle cx="-56" cy="56" r="22"/><circle cx="56" cy="56" r="22"/>
+    </g>
+  </g>
+  <!-- stars -->
+  <g fill="#F2D27A">
+    <path transform="translate(770,235) scale(1.6)" d="M0,-30 L7,-9 L29,-9 L11,4 L18,26 L0,12 L-18,26 L-11,4 L-29,-9 L-7,-9 Z"/>
+    <path transform="translate(205,250) scale(0.8)" d="M0,-30 L7,-9 L29,-9 L11,4 L18,26 L0,12 L-18,26 L-11,4 L-29,-9 L-7,-9 Z"/>
+  </g>
+  <circle cx="845" cy="360" r="8" fill="#FBF5EA"/>
+  <circle cx="160" cy="520" r="6" fill="#FBF5EA"/>
+  <circle cx="640" cy="150" r="5" fill="#FBF5EA"/>
+</g></svg>
+<div><h1>Christmas Would You Rather</h1><div class="by">by GameNightAtlas</div></div>
+</header>
+<div class="row">
+ <select id="cat" aria-label="Category"><option value="MIX">Mixed categories</option><option value="KIDS">Kids</option><option value="SILLY">Silly</option><option value="FOOD">Food</option><option value="HOLIDAY">Holiday Life</option></select>
+</div>
+<div class="q" id="q" aria-live="polite">
+ <span class="cat" id="catl">READY?</span>
+ <div class="w">Would you rather…</div>
+ <button class="opt a" id="A"><span class="bar" id="barA"></span><span class="l">A</span><span class="t" id="tA">Tap New question to start</span><span class="pct" id="pA"></span></button>
+ <div class="or">OR</div>
+ <button class="opt b2" id="B"><span class="bar" id="barB"></span><span class="l">B</span><span class="t" id="tB">Then everyone taps A or B to vote</span><span class="pct" id="pB"></span></button>
+ <div class="votes" id="votes">0 votes</div>
+</div>
+<div class="row">
+ <button class="go next" id="next">New question</button>
+ <button class="go res" id="show" disabled>Show results</button>
+</div>
+<div class="row"><button class="b" id="undo">Undo last vote</button></div>
+<footer>Printable party games from around the world: <a href="https://www.etsy.com/shop/GameNightAtlas">GameNightAtlas on Etsy</a></footer>
+</div>
+<script>
+const Q={"KIDS": [["Have a reindeer as a pet", "Have a penguin as a roommate"], ["Build a snowman that can talk", "Build a snow fort that's warm inside"], ["Eat only cookies on Christmas", "Eat only candy canes on Christmas"], ["Ride in Santa's sleigh", "Work in Santa's workshop for a day"], ["Have a Christmas tree in your bedroom", "Have a hot chocolate fountain in your kitchen"], ["Be an elf", "Be a reindeer"], ["Open one present every day in December", "Open all of them on Christmas morning"], ["Have snow that tastes like ice cream", "Have rain that tastes like lemonade"], ["Have a nose that glows like a light bulb", "Have ears that jingle like bells"], ["Sled down the tallest hill in the world", "Skate on the biggest frozen lake"], ["Live in a gingerbread house", "Live in an igloo"], ["Get a giant box with a tiny toy inside", "Get a tiny box with a giant surprise inside"], ["Be able to talk to snowmen", "Be able to fly with the reindeer"], ["Wear pajamas all winter break", "Wear a Santa suit all winter break"], ["Have a snowball fight with your family", "Have a pillow fight with your friends"], ["Find a puppy under the tree", "Find a kitten under the tree"], ["Decorate the whole house yourself", "Have it decorated by magic overnight"], ["Have a pet snowman that never melts", "Have a gingerbread man that never runs away"], ["Write a letter to Santa every day", "Get a letter from Santa every day"], ["Have candy cane legs", "Have marshmallow hands"], ["Stay up until midnight on New Year's Eve", "Wake up first on Christmas morning"], ["Sing every word you say for a day", "Dance every step you take for a day"], ["Be the star on top of the tree", "Be the biggest present under it"], ["Have hot cocoa with every meal", "Have Christmas cookies with every meal"], ["Turn invisible for a day", "Be able to fly for a day"], ["Ride a polar bear", "Ride a giant snowflake"], ["Have a snowy Christmas every year", "Have a beach Christmas every year"], ["Be as small as an elf", "Be as tall as a Christmas tree"], ["Have a magic sled that goes uphill", "Have magic boots that never get cold"], ["Spend Christmas at the North Pole", "Spend Christmas in a castle"]], "SILLY": [["Laugh like jingle bells", "Sneeze “Ho ho ho!”"], ["Wear an ugly Christmas sweater every day for a year", "Wear a Santa hat every day for a year"], ["Have tinsel instead of hair", "Have ornaments instead of earrings"], ["Speak only in rhymes for a day", "Only whisper for a day"], ["Be followed everywhere by a marching band", "Have a spotlight on you all the time"], ["Have a snowman as your boss", "Have a reindeer as your teacher"], ["Be stuck in an elevator with Santa", "Be stuck in an elevator with ten elves"], ["Wear a costume made of wrapping paper", "Wear a costume made of Christmas lights"], ["Grow antlers every winter", "Have a nose that glows when you fib"], ["Get gifts only from a vending machine", "Get gifts only from a claw machine"], ["Sound like a chipmunk for a day", "Sound like a giant for a day"], ["Smell like gingerbread forever", "Smell like a pine tree forever"], ["Have a Christmas tree that gossips", "Have a fridge that sings nonstop"], ["Be a famous snowman", "Be a famous gingerbread cookie"], ["Live inside a snow globe", "Live inside a dollhouse"], ["Have a beard as long as Santa's", "Have eyebrows as big as antlers"], ["Wrap every gift with one hand", "Wrap every gift with your eyes closed"], ["Slide down a chimney every day", "Dig out of a snow pile every morning"], ["Have an elf as your shadow", "Have a reindeer as your reflection"], ["Have a penguin that steals your socks", "Have a cat that knocks ornaments off the tree"], ["Walk like a penguin all December", "Talk like a robot all December"], ["Hiccup glitter", "Sneeze snowflakes"], ["Wear mittens all day long", "Wear your boots on the wrong feet all day"], ["Be chased by a giant snowball", "Be chased by a flock of geese"], ["Accidentally call your teacher “Santa”", "Accidentally text your boss “Ho ho ho”"], ["Be able to fit through a chimney", "Be able to squeeze through a mail slot"], ["Have tiny elves living in your pockets", "Have a reindeer sleeping in your car"], ["Get stuck in a Christmas sweater", "Get tangled in Christmas lights"], ["Have jingle bells on all your shoes", "Have a doorbell that plays carols"], ["Dress like a Christmas tree for a party", "Dress like a giant present for a party"]], "FOOD": [["Eat Christmas dinner for breakfast", "Eat Christmas breakfast for dinner"], ["Give up Christmas cookies", "Give up Christmas chocolate"], ["Eat a whole fruitcake", "Eat a whole bowl of Brussels sprouts"], ["Hot cocoa with marshmallows", "Hot cocoa with whipped cream"], ["Have pizza for Christmas dinner", "Have tacos for Christmas dinner"], ["Bake cookies all day", "Decorate cookies all day"], ["Eat only sweet food all December", "Eat only salty food all December"], ["Have a never-ending candy cane", "Have a never-ending mug of hot cocoa"], ["Eat cookie dough", "Eat freshly baked cookies"], ["Live next door to a bakery", "Live next door to a chocolate factory"], ["Eat extra-spicy gingerbread", "Eat super-sour candy canes"], ["Have pie for every dessert", "Have ice cream for every dessert"], ["Share your cookies with Santa", "Share your carrots with the reindeer"], ["Cook Christmas dinner for 20 people", "Wash all the dishes afterwards"], ["Eat a snowflake-shaped pancake", "Eat a tree-shaped waffle"], ["Have mashed potatoes with every meal", "Have stuffing with every meal"], ["Only drink hot drinks all winter", "Only drink cold drinks all winter"], ["Eat cereal with eggnog", "Eat pancakes with cranberry sauce"], ["Have a candy house you can eat", "Have a pool of hot chocolate"], ["Eat the last cookie now", "Leave it and get two tomorrow"], ["Give up holiday desserts", "Give up holiday snacks"], ["Make everything taste like mint", "Make everything taste like cinnamon"], ["Find a tiny toy baked in your bread", "Find a gold coin in your pudding"], ["Build gingerbread houses", "Eat gingerbread houses"], ["Eat Christmas dinner at a fancy restaurant", "Have a picnic in the snow"], ["Unlimited popcorn on movie night", "Unlimited candy on movie night"], ["Roast turkey", "Roast ham"], ["Taste every cookie at a cookie swap", "Bring the best cookie to the swap"], ["Apple cider on Christmas morning", "Orange juice on Christmas morning"], ["Cinnamon rolls for breakfast", "Chocolate croissants for breakfast"]], "HOLIDAY": [["Get one big gift", "Get ten small gifts"], ["Spend the holidays in the mountains", "Spend the holidays at the beach"], ["Celebrate Christmas twice a year", "Celebrate your birthday twice a year"], ["Decorate in early November", "Leave decorations up until February"], ["Travel for the holidays", "Host everyone at your house"], ["Watch holiday movies all day", "Play board games all day"], ["Have a real Christmas tree", "Have an artificial tree"], ["Wrap all the presents", "Shop for all the presents"], ["Get socks every year", "Get no presents at all"], ["Open presents on Christmas Eve", "Open presents on Christmas morning"], ["Have a quiet Christmas at home", "Throw a big, loud holiday party"], ["Know what all your gifts are", "Be surprised every year"], ["Give the perfect gift", "Receive the perfect gift"], ["Have snow on Christmas but no power", "Have power but no snow"], ["Spend New Year's Eve at a big party", "Spend it at home in pajamas"], ["Send 100 holiday cards", "Receive 100 holiday cards"], ["Have a holiday with no phones", "Have a holiday with no TV"], ["Go caroling in the cold", "Sing karaoke at home"], ["Go ice skating", "Go skiing"], ["Be Santa for a day", "Be an elf for a week"], ["Wake up at 5 a.m. on Christmas", "Sleep until noon on Christmas"], ["Have all your relatives stay for a week", "Visit all your relatives for a week"], ["Wear matching family pajamas", "Wear matching ugly sweaters"], ["Take a family photo every year", "Make a family video every year"], ["Play Secret Santa", "Do a white elephant swap"], ["Untangle all the lights", "Build a toy with no instructions"], ["Spend the holidays in a cozy cabin", "Spend the holidays in a big city"], ["Get exactly the gift you asked for", "Get a surprise you didn't know you wanted"], ["Celebrate Christmas for a whole month", "Have one perfect Christmas day"], ["Make a New Year's resolution", "Skip resolutions and just have fun"]]};
+const NAMES={KIDS:'KIDS',SILLY:'SILLY',FOOD:'FOOD',HOLIDAY:'HOLIDAY LIFE'};
+const $=id=>document.getElementById(id);
+let decks={},cur=null,va=0,vb=0,hist=[],shown=false,ac=null;
+function rnd(n){return Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*n)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function pool(k){return k==='MIX'?Object.keys(Q).flatMap(c=>Q[c].map(q=>[c,...q])):Q[k].map(q=>[k,...q])}
+function draw(){const k=$('cat').value;if(!decks[k]||!decks[k].length)decks[k]=shuffle(pool(k));return decks[k].pop()}
+function tone(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function render(){const t=va+vb;$('votes').textContent=t+(t===1?' vote':' votes');$('show').disabled=t===0||shown;
+ if(shown){const pa=t?Math.round(va*100/t):0,pb=t?100-pa:0;$('pA').textContent=pa+'%';$('pB').textContent=pb+'%';$('barA').style.width=pa+'%';$('barB').style.width=pb+'%';$('q').classList.add('shown')}
+ else{$('barA').style.width='0';$('barB').style.width='0';$('q').classList.remove('shown')}}
+$('next').onclick=()=>{cur=draw();va=vb=0;hist=[];shown=false;$('catl').textContent=NAMES[cur[0]];$('tA').textContent=cur[1];$('tB').textContent=cur[2];const q=$('q');q.classList.remove('pop');void q.offsetWidth;q.classList.add('pop');render()};
+function vote(s){if(!cur||shown)return;if(s==='A')va++;else vb++;hist.push(s);tone(s==='A'?520:660,.15);render()}
+$('A').onclick=()=>vote('A');$('B').onclick=()=>vote('B');
+$('undo').onclick=()=>{if(shown||!hist.length)return;const s=hist.pop();if(s==='A')va--;else vb--;render()};
+$('show').onclick=()=>{shown=true;tone(784,.3);setTimeout(()=>tone(988,.4),150);render()};
+$('cat').onchange=()=>{};
+render();
+</script>
+</body>
+</html>
