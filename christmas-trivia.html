@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Trivia Around the World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,400&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a cozy quiz night by the fire, an old travel map on the table
+   IDEA: the phone is the host: one question at a time, reveal, tap the teams that got it right, scoreboard below
+   COLOUR and TYPE: parchment field, evergreen ink, gold rules, burgundy for the answer; Lora for questions, Inter for controls */
+:root{color-scheme:light;--bg:#F4EAD2;--bg2:#E9DAB4;--card:#FFFBF2;--ink:#2B2A22;--soft:#5E5A4B;--green:#1F4A2C;--greenD:#14321D;--gold:#B98A2A;--goldL:#F5EACB;--red:#9C2A26;--redL:#F5E0DB;--line:#E2D7BD}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#FBF6EA,var(--bg) 55%,var(--bg2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:16px max(4vw,14px) 40px}
+header{display:flex;align-items:center;gap:12px}
+header svg{width:46px;height:46px;flex:none}
+h1{font:700 clamp(21px,4.4vw,30px)/1.1 Lora,Georgia,serif;margin:0;color:var(--green)}
+.by{font:italic 400 15px Lora,Georgia,serif;color:var(--gold)}
+.panel{margin:16px auto 0;background:var(--card);border-radius:22px;box-shadow:0 12px 26px rgba(60,50,20,.14);padding:18px;border:1px solid var(--line)}
+.lab{font:700 12px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
+.teams input{font:600 16px Inter;min-height:46px;border-radius:12px;border:2px solid var(--line);padding:0 12px;background:#fff;color:var(--ink);width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:12px}
+select,button.s{font:600 15px Inter,sans-serif;min-height:46px;border-radius:12px;padding:0 16px;border:2px solid var(--green);background:transparent;color:var(--green);cursor:pointer}
+button.go{font:700 18px Inter,sans-serif;min-height:54px;border-radius:14px;padding:0 24px;border:0;color:#fff;cursor:pointer}
+.primary{background:var(--green);box-shadow:0 5px 0 var(--greenD)}
+.reveal{background:var(--red);box-shadow:0 5px 0 #6E1C19}
+button.go:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.where{font:700 13px Inter;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--green);border-radius:999px;padding:5px 14px}
+.qn{font:600 14px Inter;color:var(--soft)}
+.qt{font:700 clamp(21px,5vw,27px)/1.3 Lora,Georgia,serif;margin:14px 0 14px;color:var(--ink)}
+.opt{display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px 14px;margin-top:9px;background:#F7F0DE;font:600 clamp(17px,4.4vw,20px)/1.3 Inter;transition:background .3s,opacity .3s}
+.opt .l{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 17px Lora,serif}
+.o0 .l{background:var(--red)}.o1 .l{background:var(--gold)}.o2 .l{background:var(--green)}
+.done .opt{opacity:.4}
+.done .opt.right{opacity:1;background:var(--goldL);box-shadow:inset 0 0 0 3px var(--gold)}
+.timer{font:700 20px Inter;color:var(--green);text-align:center}.timer:empty{display:none}
+.timer.low{color:var(--red)}
+.who{margin-top:16px;display:none}
+.done .who{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font:600 16px Inter;min-height:46px;border-radius:999px;padding:0 16px;border:2px solid var(--green);background:#fff;color:var(--green);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--green);color:#fff}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.sc{background:#F7F0DE;border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sc b{font:700 15px Inter;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc span{font:700 24px Lora,serif;color:var(--green)}
+.sc.lead{background:var(--goldL);box-shadow:inset 0 0 0 2px var(--gold)}
+.end{text-align:center}
+.end h2{font:700 26px Lora,serif;color:var(--green);margin:6px 0}
+.hide{display:none!important}
+.pop{animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{0%{transform:scale(.95);opacity:0}100%{transform:none;opacity:1}}
+footer{margin-top:28px;text-align:center;color:var(--soft);font-size:14px}
+footer a{color:var(--green)}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg viewBox="50 50 900 900" aria-hidden="true"><g><circle cx="500" cy="500" r="445" fill="#14213D"/>
+  <circle cx="500" cy="500" r="430" fill="none" stroke="#D4A017" stroke-width="10"/>
+  <circle cx="500" cy="500" r="410" fill="none" stroke="#D4A017" stroke-width="3" opacity="0.7"/>
+  <!-- desk globe -->
+  <g fill="none" stroke="#D4A017" stroke-linecap="round">
+    <!-- stand -->
+    <path d="M 435 735 L 435 790" stroke-width="22"/>
+    <path d="M 330 815 Q 435 770 540 815" stroke-width="22"/>
+    <!-- meridian ring -->
+    <path d="M 640 240 A 270 270 0 1 1 250 650" stroke-width="16" transform="rotate(8 435 455)"/>
+  </g>
+  <g transform="translate(435,455) rotate(-22)">
+    <circle r="215" fill="#1E2F55" stroke="#D4A017" stroke-width="14"/>
+    <g fill="#D4A017">
+      <!-- stylised continents -->
+      <path d="M -150 -95 C -120 -150 -40 -165 -10 -125 C 15 -95 -30 -70 -55 -45 C -80 -20 -60 25 -95 30 C -140 35 -175 -40 -150 -95 Z"/>
+      <path d="M -70 55 C -40 40 0 60 -10 100 C -20 140 -50 185 -75 175 C -95 150 -100 75 -70 55 Z"/>
+      <path d="M 40 -150 C 90 -170 160 -130 170 -80 C 180 -40 140 -30 110 -45 C 85 -55 90 -20 60 -15 C 30 -10 20 -60 30 -95 C 33 -120 20 -140 40 -150 Z"/>
+      <path d="M 70 20 C 110 5 165 25 175 70 C 185 115 140 150 110 135 C 80 120 50 50 70 20 Z"/>
+    </g>
+    <ellipse rx="215" ry="70" fill="none" stroke="#F2D27A" stroke-width="5" opacity="0.6"/>
+  </g>
+  <!-- die -->
+  <g transform="translate(675,665) rotate(-12)">
+    <rect x="-135" y="-135" width="270" height="270" rx="44" fill="#14213D"/>
+    <rect x="-115" y="-115" width="230" height="230" rx="36" fill="#FBF5EA" stroke="#D4A017" stroke-width="10"/>
+    <g fill="#B3262E">
+      <circle cx="-56" cy="-56" r="22"/><circle cx="56" cy="-56" r="22"/>
+      <circle cx="0" cy="0" r="22"/>
+      <circle cx="-56" cy="56" r="22"/><circle cx="56" cy="56" r="22"/>
+    </g>
+  </g>
+  <!-- stars -->
+  <g fill="#F2D27A">
+    <path transform="translate(770,235) scale(1.6)" d="M0,-30 L7,-9 L29,-9 L11,4 L18,26 L0,12 L-18,26 L-11,4 L-29,-9 L-7,-9 Z"/>
+    <path transform="translate(205,250) scale(0.8)" d="M0,-30 L7,-9 L29,-9 L11,4 L18,26 L0,12 L-18,26 L-11,4 L-29,-9 L-7,-9 Z"/>
+  </g>
+  <circle cx="845" cy="360" r="8" fill="#FBF5EA"/>
+  <circle cx="160" cy="520" r="6" fill="#FBF5EA"/>
+  <circle cx="640" cy="150" r="5" fill="#FBF5EA"/>
+</g></svg>
+<div><h1>Christmas Trivia Around the World</h1><div class="by">by GameNightAtlas</div></div>
+</header>
+
+<section class="panel" id="setup">
+ <div class="lab">1 · Teams</div>
+ <div class="teams" id="names"></div>
+ <div class="row"><button class="s" id="less">− Team</button><button class="s" id="more">+ Team</button></div>
+ <div class="lab" style="margin-top:14px">2 · Where to?</div>
+ <div class="row"><select id="round" aria-label="Round"></select></div>
+ <div class="row"><button class="go primary" id="start">Start the trip</button></div>
+</section>
+
+<section class="panel hide" id="game" aria-live="polite">
+ <div class="top"><span class="where" id="where">Mexico</span><span class="qn" id="qn">Question 1 of 10</span></div>
+ <div id="qbox">
+  <div class="qt" id="qt"></div>
+  <div id="opts"></div>
+  <div class="who"><div class="lab">Who got it right? Tap the teams</div><div class="chips" id="chips"></div></div>
+ </div>
+ <div class="row" id="trow">
+  <button class="s" id="tbtn">30s timer</button><span class="timer" id="timer" aria-live="off"></span>
+ </div>
+ <div class="row">
+  <button class="go reveal" id="rev">Reveal answer</button>
+  <button class="go primary hide" id="next">Next question</button>
+ </div>
+</section>
+
+<section class="panel hide end" id="end">
+ <div class="lab" id="endlab">Round complete</div>
+ <h2 id="endt">Next stop?</h2>
+ <div class="row"><select id="round2" aria-label="Next round"></select></div>
+ <div class="row"><button class="go primary" id="go2">Travel on</button></div>
+</section>
+
+<section class="panel" id="sb">
+ <div class="top"><div class="lab">Scoreboard</div><button class="s" id="reset">New game</button></div>
+ <div class="board" id="board"></div>
+</section>
+
+<footer>Printable party games from around the world: <a href="https://www.etsy.com/shop/GameNightAtlas">GameNightAtlas on Etsy</a></footer>
+</div>
+<script>
+const R=[{"n": "Mexico", "t": "Posadas, piñatas & poinsettias", "q": [["Las Posadas, Mexico's Christmas celebration, lasts how many nights?", ["12", "3", "9"], 2], ["Las Posadas acts out Mary and Joseph searching for what?", ["A lost lamb", "A bright star", "A place to stay"], 2], ["Which flower, native to Mexico, became a Christmas symbol around the world?", ["Poinsettia", "Tulip", "Sunflower"], 0], ["A traditional Christmas piñata is shaped like a star with how many points?", ["10", "7", "5"], 1], ["What is the warm fruit punch Mexican families drink at Christmas?", ["Eggnog", "Ponche", "Glögg"], 1], ["In Mexico, many children get gifts on January 6 from…", ["Grandfather Frost", "The Three Kings", "La Befana"], 1], ["Which ring-shaped sweet bread is shared in Mexico on January 6?", ["Rosca de Reyes", "Stollen", "Panettone"], 0], ["Whoever finds the tiny baby figure in that bread must host a party with…", ["Pizza", "Tamales", "Pancakes"], 1], ["On December 23, the city of Oaxaca holds a contest for carving…", ["Radishes", "Pumpkins", "Ice blocks"], 0], ["How do you say “Merry Christmas” in Spanish?", ["Buon Natale", "Feliz Navidad", "Joyeux Noël"], 1]]}, {"n": "Germany & Austria", "t": "Markets, gingerbread & Silent Night", "q": [["Which country made the decorated Christmas tree popular?", ["Germany", "Greece", "Spain"], 0], ["German children put out their boots for St. Nicholas to fill on…", ["January 1", "December 6", "December 24"], 1], ["What is Germany's famous fruit bread dusted with powdered sugar?", ["Pavlova", "Panettone", "Stollen"], 2], ["Lebkuchen, sold at German Christmas markets, is a kind of…", ["Cheese", "Gingerbread", "Sausage"], 1], ["Hot spiced wine sold at German Christmas markets is called…", ["Glühwein", "Sake", "Sangria"], 0], ["Which horned creature walks with St. Nicholas in Austria and Bavaria?", ["The Grinch", "Krampus", "Rudolph"], 1], ["“Silent Night” was first sung in 1818 in which country?", ["Austria", "France", "England"], 0], ["The German song “O Tannenbaum” is about a…", ["Fir tree", "Snowman", "Reindeer"], 0], ["In parts of Germany, presents are brought by a golden-haired angel-like figure called…", ["Befana", "Christkind", "Tomte"], 1], ["How do you say “Merry Christmas” in German?", ["God Jul", "Vrolijk Kerstfeest", "Frohe Weihnachten"], 2]]}, {"n": "Italy", "t": "Befana, panettone & nativity scenes", "q": [["Who is the kind old witch who brings Italian children gifts on January 6?", ["La Befana", "Santa Lucia", "Krampus"], 0], ["La Befana travels from house to house on a…", ["Donkey", "Broomstick", "Sleigh"], 1], ["What does La Befana leave for naughty children?", ["Coal", "Old socks", "Onions"], 0], ["Panettone, the tall dome-shaped Christmas bread, comes from which city?", ["Naples", "Milan", "Venice"], 1], ["Who is said to have created the first nativity scene, in 1223?", ["Julius Caesar", "Leonardo da Vinci", "St. Francis of Assisi"], 2], ["What is a nativity scene called in Italian?", ["Piñata", "Presepe", "Parol"], 1], ["Which street in Naples is famous for its nativity scene workshops?", ["Champs-Élysées", "Abbey Road", "San Gregorio Armeno"], 2], ["Shepherds who play bagpipes in Italian towns at Christmas are called…", ["Gondolieri", "Mariachi", "Zampognari"], 2], ["Many Italian-American families eat the Christmas Eve “Feast of the Seven…”", ["Cakes", "Kings", "Fishes"], 2], ["The Italian Christmas season traditionally ends on…", ["December 26", "February 2", "January 6"], 2]]}, {"n": "Scandinavia & Iceland", "t": "Candles, gnomes & Yule Lads", "q": [["Sweden celebrates St. Lucia Day on…", ["December 31", "December 13", "December 6"], 1], ["On Lucia Day, the girl playing Lucia wears a crown of…", ["Snowflakes", "Candles", "Gold coins"], 1], ["Which saffron buns are baked in Sweden for Lucia Day?", ["Churros", "Lussekatter", "Mochi"], 1], ["The Swedish town of Gävle builds a giant Christmas animal out of straw. Which one?", ["A reindeer", "A goat", "A bear"], 1], ["Millions of Swedes watch which cartoon at 3 pm on Christmas Eve?", ["Donald Duck", "Tom and Jerry", "Popeye"], 0], ["The little Christmas gnome of Swedish folklore is called…", ["Leprechaun", "Troll king", "Tomte"], 2], ["How many Yule Lads visit Icelandic children before Christmas?", ["3", "24", "13"], 2], ["In Iceland, the most popular Christmas Eve gift is a…", ["Book", "Pair of skates", "Box of fruit"], 0], ["Which giant animal of Icelandic folklore goes after people without new clothes at Christmas?", ["The Yule Cat", "The Yule Goat", "The Yule Bear"], 0], ["On Christmas Eve, many Norwegians hide their brooms so they won't be taken by…", ["Witches", "Elves", "Neighbors"], 0]]}, {"n": "Japan", "t": "Strawberry cake & 108 bells", "q": [["Which meal has become a Christmas favorite in Japan?", ["Fried chicken", "Roast turkey", "Ham and pineapple"], 0], ["A Japanese Christmas cake is usually a sponge cake topped with…", ["Strawberries and cream", "Chocolate and mint", "Dried fruit and nuts"], 0], ["In Japan, Christmas Eve is best known as a night for…", ["Visiting temples", "Family fishing trips", "Romantic dates"], 2], ["Is Christmas Day a national holiday in Japan?", ["Only in Tokyo", "No", "Yes"], 1], ["The most important family holiday of the Japanese winter is…", ["New Year", "Valentine's Day", "Christmas"], 0], ["On New Year's Eve, Japanese temple bells ring how many times?", ["12", "365", "108"], 2], ["Which classical music is performed all over Japan every December?", ["Beethoven's Ninth Symphony", "The Four Seasons", "Swan Lake"], 0], ["Sticky rice cakes pounded with a big wooden mallet for New Year are called…", ["Ramen", "Mochi", "Tempura"], 1], ["Japanese people mail special greeting cards timed to arrive on…", ["Their birthday", "Christmas Eve", "New Year's Day"], 2], ["“Merī Kurisumasu” is Japanese for…", ["Happy New Year", "Merry Christmas", "Thank you"], 1]]}, {"n": "Philippines", "t": "The world's longest Christmas", "q": [["Christmas decorations and songs in the Philippines can start as early as…", ["December", "November", "September"], 2], ["What are the star-shaped Filipino Christmas lanterns called?", ["Parol", "Diya", "Piñata"], 0], ["The parol lantern stands for the…", ["Rising sun", "Star of Bethlehem", "Full moon"], 1], ["Simbang Gabi is a series of dawn church services. How many are there?", ["9", "3", "12"], 0], ["Which city holds the famous Giant Lantern Festival?", ["Davao", "San Fernando", "Manila"], 1], ["The big family feast on Christmas Eve in the Philippines is called…", ["Noche Buena", "Wigilia", "Hogmanay"], 0], ["Puto bumbong, a treat sold outside churches at Christmas, is a…", ["Purple rice cake", "Coconut drink", "Fried fish"], 0], ["Which round cheese with a red wax coat is a Filipino Christmas favorite?", ["Mozzarella", "Brie", "Queso de bola"], 2], ["Filipino children visit their godparents at Christmas. What do they call them?", ["Lolo and Lola", "Ninong and Ninang", "Kuya and Ate"], 1], ["“Maligayang Pasko” means…", ["Good morning", "Merry Christmas", "Happy birthday"], 1]]}, {"n": "Australia & New Zealand", "t": "Christmas in the summer sun", "q": [["In Australia, Christmas falls in which season?", ["Autumn", "Summer", "Winter"], 1], ["Which famous Sydney beach fills with visitors on Christmas Day?", ["Bondi Beach", "Copacabana", "Waikiki"], 0], ["Which meringue dessert with fresh fruit is an Aussie and Kiwi Christmas classic?", ["Tiramisu", "Baklava", "Pavlova"], 2], ["Which seafood is a Christmas Day favorite in Australia?", ["Prawns", "Sardines", "Octopus"], 0], ["“Carols by Candlelight” is a huge Christmas Eve concert in which city?", ["Darwin", "Perth", "Melbourne"], 2], ["Which famous yacht race starts on December 26?", ["Cairns to Bali", "Sydney to Hobart", "Perth to Darwin"], 1], ["The Boxing Day Test is a famous match in which sport?", ["Cricket", "Rugby", "Tennis"], 0], ["What do Australians call Christmas in everyday slang?", ["Chrissie", "Yuley", "Crimbo"], 0], ["In Australia, the “Christmas bush” is a…", ["Beach game", "Plant", "Bird"], 1], ["New Zealand's “Christmas tree,” the pōhutukawa, is covered in…", ["Blue berries", "White needles", "Red flowers"], 2]]}, {"n": "UK & Ireland", "t": "Crackers, puddings & Hogmanay", "q": [["What do you usually find inside a British Christmas cracker?", ["A Christmas card", "A slice of cake", "A paper hat, a joke and a small gift"], 2], ["The British monarch's Christmas message is broadcast on Christmas Day at…", ["Midnight", "3 pm", "Noon"], 1], ["Before serving, a British Christmas pudding is often…", ["Hung on the tree", "Frozen", "Set on fire"], 2], ["Mince pies were originally filled with…", ["Fish", "Cheese", "Meat"], 2], ["Funny family theater shows put on in the UK at Christmas are called…", ["Musicals on ice", "Operas", "Pantomimes"], 2], ["What do the Scots call New Year's Eve?", ["Boxing Day", "Hogmanay", "Twelfth Night"], 1], ["For good luck in Scotland, the first visitor after midnight on New Year should be…", ["A tall, dark-haired man", "A neighbor with a cat", "A child with a red hat"], 0], ["In Ireland, a lit candle is traditionally placed where on Christmas Eve?", ["In the window", "On the roof", "Under the bed"], 0], ["In Ireland, January 6 is known as…", ["Little Easter", "Snow Day", "Women's Christmas"], 2], ["The Welsh Mari Lwyd is a folk “horse” made from a…", ["Horse's skull", "Straw bale", "Snowball"], 0]]}, {"n": "USA & Canada", "t": "Rudolph, NORAD & H0H 0H0", "q": [["Rudolph the Red-Nosed Reindeer was created in 1939 for which store?", ["Sears", "Montgomery Ward", "Macy's"], 1], ["The famous Christmas tree at Rockefeller Center stands in which city?", ["Boston", "Chicago", "New York City"], 2], ["Which parade ends with Santa's arrival to start the holiday season?", ["Macy's Thanksgiving Day Parade", "Rose Parade", "Mardi Gras"], 0], ["Letters to Santa in Canada can go to which postal code?", ["N0R 7H", "H0H 0H0", "S4N 7A"], 1], ["Which organization tracks Santa's flight every Christmas Eve?", ["NASA", "The FBI", "NORAD"], 2], ["Eggnog is made mainly from milk or cream, sugar and…", ["Apples", "Eggs", "Chocolate"], 1], ["How do you say “Merry Christmas” in Hawaiian?", ["Mele Kalikimaka", "Aloha Nui", "Mahalo Noel"], 0], ["In Newfoundland, people in disguise visiting homes at Christmas are called…", ["Mummers", "Elves", "Carolers"], 0], ["In 1965, “Jingle Bells” became one of the first songs ever played…", ["On the radio", "In space", "Under the sea"], 1], ["In Louisiana, bonfires are lit on the levees on Christmas Eve to guide…", ["The Three Kings", "Papa Noël", "Lost sailors"], 1]]}, {"n": "Around the World", "t": "A trip around the globe", "q": [["At midnight on New Year's Eve, people in Spain eat 12…", ["Olives", "Cookies", "Grapes"], 2], ["Spain's giant Christmas lottery is nicknamed “El Gordo,” which means…", ["The Fat One", "The Lucky One", "The Golden One"], 0], ["In the Netherlands, Sinterklaas arrives by…", ["Steamboat", "Hot air balloon", "Train"], 0], ["What is the French log-shaped Christmas cake called?", ["Crème brûlée", "Tarte Tatin", "Bûche de Noël"], 2], ["In Ukraine, trees are often decorated with ornaments shaped like…", ["Moons", "Spider webs", "Fish"], 1], ["Ethiopian Christians celebrate Christmas (Genna) on…", ["March 25", "December 1", "January 7"], 2], ["Grandfather Frost in Russia travels with his granddaughter, the…", ["Ice Princess", "Star Girl", "Snow Maiden"], 2], ["In Caracas, Venezuela, many people get to early Christmas church services on…", ["Snowmobiles", "Camels", "Roller skates"], 2], ["In Greece, instead of a tree, some families traditionally decorate a…", ["Lamp post", "Cactus", "Boat"], 2], ["In Catalonia, children tap the Tió de Nadal to get treats. The Tió is a…", ["Tin drum", "Snowman", "Log"], 2]]}];const L='ABC';
+const $=id=>document.getElementById(id);
+let S={teams:['Team 1','Team 2','Team 3'],score:[0,0,0],r:0,i:0,all:false,played:[]};
+let shown=false,got=[],tm=null,left=0,ac=null,wl=null;
+try{const s=JSON.parse(localStorage.getItem('gna_trivia')||'null');if(s&&s.teams)S=s}catch(e){}
+function save(){try{localStorage.setItem('gna_trivia',JSON.stringify(S))}catch(e){}}
+function tone(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type='sine';o.frequency.value=f;v.gain.setValueAtTime(.14,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+async function wake(){try{if('wakeLock' in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wl)wake()});
+function fillSel(sel){sel.innerHTML='<option value="all">All 10 rounds, in order</option>'+R.map((r,k)=>`<option value="${k}">Round ${k+1} · ${r.n}${S.played.includes(k)?' ✓':''}</option>`).join('')}
+function names(){$('names').innerHTML='';S.teams.forEach((t,k)=>{const i=document.createElement('input');i.value=t;i.setAttribute('aria-label','Team '+(k+1)+' name');i.maxLength=18;i.oninput=()=>{S.teams[k]=i.value.trim()||('Team '+(k+1));board();save()};$('names').appendChild(i)})}
+function board(){const mx=Math.max(...S.score);$('board').innerHTML=S.teams.map((t,k)=>`<div class="sc${mx>0&&S.score[k]===mx?' lead':''}"><b>${t.replace(/</g,'&lt;')}</b><span>${S.score[k]}</span></div>`).join('')}
+$('more').onclick=()=>{if(S.teams.length<6){S.teams.push('Team '+(S.teams.length+1));S.score.push(0);names();board();save()}};
+$('less').onclick=()=>{if(S.teams.length>2){S.teams.pop();S.score.pop();names();board();save()}};
+function stopT(){clearInterval(tm);tm=null;$('timer').textContent='';$('timer').classList.remove('low')}
+$('tbtn').onclick=()=>{if(tm){stopT();return}left=30;$('timer').textContent='0:30';tm=setInterval(()=>{left--;$('timer').textContent='0:'+String(left).padStart(2,'0');$('timer').classList.toggle('low',left<=5);if(left<=5&&left>0)tone(660,.08);if(left<=0){stopT();$('timer').textContent="Time's up!";tone(523,.25);setTimeout(()=>tone(392,.4),220)}},1000)};
+function show(){shown=false;got=[];stopT();const r=R[S.r],q=r.q[S.i];
+ $('where').textContent='Round '+(S.r+1)+' · '+r.n;$('qn').textContent='Question '+(S.i+1)+' of 10';$('qt').textContent=q[0];
+ $('opts').innerHTML=q[1].map((o,k)=>`<div class="opt o${k}" id="o${k}"><span class="l">${L[k]}</span><span>${o}</span></div>`).join('');
+ $('chips').innerHTML='';S.teams.forEach((t,k)=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.setAttribute('aria-pressed','false');b.onclick=()=>{const on=!got.includes(k);if(on){got.push(k);S.score[k]++;tone(784,.15)}else{got=got.filter(x=>x!==k);S.score[k]--}b.setAttribute('aria-pressed',String(on));board();save()};$('chips').appendChild(b)});
+ $('qbox').classList.remove('done');$('trow').classList.remove('hide');$('rev').classList.remove('hide');$('next').classList.add('hide');
+ $('next').textContent=S.i===9?'Finish round':'Next question';
+ const g=$('game');g.classList.remove('pop');void g.offsetWidth;g.classList.add('pop');save()}
+$('rev').onclick=()=>{const q=R[S.r].q[S.i];$('o'+q[2]).classList.add('right');$('qbox').classList.add('done');stopT();$('trow').classList.add('hide');tone(659,.15);setTimeout(()=>tone(880,.3),140);$('rev').classList.add('hide');$('next').classList.remove('hide')};
+function startRound(v){S.all=v==='all';S.r=S.all?0:+v;S.i=0;$('setup').classList.add('hide');$('end').classList.add('hide');$('game').classList.remove('hide');wake();show()}
+$('start').onclick=()=>startRound($('round').value);
+$('next').onclick=()=>{if(S.i<9){S.i++;show();return}
+ if(!S.played.includes(S.r))S.played.push(S.r);
+ if(S.all&&S.r<9){S.r++;S.i=0;show();return}
+ $('game').classList.add('hide');$('end').classList.remove('hide');
+ const left=R.map((_,k)=>k).filter(k=>!S.played.includes(k));
+ if(!left.length||(S.all&&S.r===9)){const mx=Math.max(...S.score),w=S.teams.filter((t,k)=>S.score[k]===mx);$('endlab').textContent='Trip complete';$('endt').textContent=(w.length>1?'It\'s a tie: ':'Champion: ')+w.join(' & ')+'!';$('round2').parentNode.classList.add('hide');$('go2').textContent='Play again';$('go2').onclick=newGame;tone(523,.2);setTimeout(()=>tone(659,.2),180);setTimeout(()=>tone(784,.4),360)}
+ else{$('endlab').textContent='Round '+(S.r+1)+' complete';$('endt').textContent='Next stop?';fillSel($('round2'));$('round2').value=String(left[0]);$('round2').parentNode.classList.remove('hide');$('go2').textContent='Travel on';$('go2').onclick=()=>startRound($('round2').value)}
+ save()};
+function newGame(){S={teams:S.teams,score:S.teams.map(()=>0),r:0,i:0,all:false,played:[]};save();$('game').classList.add('hide');$('end').classList.add('hide');$('setup').classList.remove('hide');fillSel($('round'));names();board()}
+$('reset').onclick=()=>{if(confirm('Start a new game? Scores go back to 0.'))newGame()};
+names();fillSel($('round'));board();
+</script>
+</body>
+</html>
