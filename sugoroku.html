@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugoroku – Japanese New Year Board Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a family trip along an old road on New Year's Day, a little race and a lot of cheering
+   IDEA: the whole board on one screen; one big Roll button; pieces hop space by space and the space speaks
+   COLOUR and TYPE: cream paper field, deep teal ink, persimmon for actions, gold path; Poppins for big words, Inter for labels */
+:root{color-scheme:light;--bg:#FBF4E6;--bg2:#F1E1BF;--card:#FFFBF2;--ink:#263634;--soft:#5B6A67;--teal:#184A48;--tealM:#2E7D7A;--tealL:#DDEDEA;--pers:#D9603A;--persD:#A8442A;--persL:#FBE0D2;--gold:#D5A33E;--goldL:#F6E7C2;--sak:#C4556E;--sakL:#FCE3E9;--path:#EBD7A8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#FFF9EF,var(--bg) 55%,var(--bg2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:16px max(3vw,10px) 40px}
+header{display:flex;align-items:center;gap:12px}
+header svg{width:46px;height:46px;flex:none}
+h1{font:700 clamp(24px,5vw,32px)/1.05 Poppins,Inter,sans-serif;margin:0;color:var(--teal)}
+.by{font:600 13px Inter;color:var(--pers)}
+.panel{margin-top:14px;background:var(--card);border-radius:22px;box-shadow:0 12px 26px rgba(40,30,10,.12);padding:14px;border:1px solid var(--line,#EADBC0)}
+.lab{font:700 12px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--pers)}
+.pcs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.pc{border:2px solid #EADBC0;background:#fff;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font:600 13px Inter;color:var(--ink)}
+.pc .e{font-size:34px;line-height:1}
+.pc[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal);background:#F0F7F6}
+.pc input{width:100%;font:600 13px Inter;border:1px solid #EADBC0;border-radius:8px;padding:4px 6px;text-align:center;color:var(--ink);background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:12px}
+.tog{display:flex;align-items:center;gap:8px;font:600 15px Inter;color:var(--soft);cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--teal)}
+button.go{font:700 18px Inter,sans-serif;min-height:54px;border-radius:14px;padding:0 24px;border:0;color:#fff;cursor:pointer}
+.primary{background:var(--teal);box-shadow:0 5px 0 #0E2F2D}
+.act{background:var(--pers);box-shadow:0 5px 0 var(--persD)}
+button.s{font:600 15px Inter;min-height:46px;border-radius:12px;padding:0 16px;border:2px solid var(--teal);background:transparent;color:var(--teal);cursor:pointer}
+button.go:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}
+.cell{position:relative;aspect-ratio:1/1.12;border-radius:9px;border:1.5px solid var(--gold);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:13%;overflow:visible}
+.cell .n{position:absolute;top:2px;left:3px;font:700 10px Inter;color:var(--teal)}
+.cell .e{font-size:clamp(14px,4.4vw,24px);line-height:1}
+.cell.ahead{background:var(--tealL)}.cell.back{background:var(--persL)}.cell.miss{background:var(--goldL)}.cell.again{background:var(--sakL)}
+.cell .tk{position:absolute;inset:auto 1px 2px 1px;display:flex;flex-wrap:wrap;justify-content:center;gap:0;font-size:clamp(13px,3.8vw,19px);line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.cell.hl{box-shadow:0 0 0 3px var(--pers);z-index:2}
+.end{display:flex;align-items:center;gap:8px;border-radius:12px;padding:6px 10px;color:#fff;font:700 15px Poppins,sans-serif;min-height:44px;margin-top:6px}
+.end small{font:600 11px Inter;opacity:.9;display:block}
+.end .e{font-size:24px}
+.end .tk{margin-left:auto;font-size:20px;letter-spacing:2px}
+.st{background:var(--teal)}.gl{background:var(--pers)}
+.turn{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.who{display:flex;align-items:center;gap:10px;font:700 20px Poppins,sans-serif;color:var(--teal)}
+.who .e{font-size:34px}
+.die{width:74px;height:74px;border-radius:16px;background:#fff;border:3px solid var(--teal);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px;gap:2px;flex:none}
+.die i{border-radius:50%;background:transparent;width:13px;height:13px;align-self:center;justify-self:center}
+.die i.on{background:var(--teal)}
+.die.one i.on{background:var(--pers);width:22px;height:22px}
+.die.roll{animation:shake .5s}
+@keyframes shake{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.05)}50%{transform:rotate(12deg)}75%{transform:rotate(-8deg)}}
+.msg{margin-top:10px;background:#F7F0DE;border-radius:14px;padding:10px 12px;min-height:48px;font-weight:600}
+.msg b{color:var(--pers)}
+.win{text-align:center}
+.win .e{font-size:64px;line-height:1}
+.win h2{font:700 28px Poppins,sans-serif;color:var(--teal);margin:6px 0 0}
+.hide{display:none!important}
+footer{margin-top:28px;text-align:center;color:var(--soft);font-size:14px}
+footer a{color:var(--teal)}
+@media(prefers-reduced-motion:reduce){.die.roll{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg viewBox="50 50 900 900" aria-hidden="true"><g><circle cx="500" cy="500" r="445" fill="#14213D"/>
+  <circle cx="500" cy="500" r="430" fill="none" stroke="#D4A017" stroke-width="10"/>
+  <circle cx="500" cy="500" r="410" fill="none" stroke="#D4A017" stroke-width="3" opacity="0.7"/>
+  <!-- desk globe -->
+  <g fill="none" stroke="#D4A017" stroke-linecap="round">
+    <!-- stand -->
+    <path d="M 435 735 L 435 790" stroke-width="22"/>
+    <path d="M 330 815 Q 435 770 540 815" stroke-width="22"/>
+    <!-- meridian ring -->
+    <path d="M 640 240 A 270 270 0 1 1 250 650" stroke-width="16" transform="rotate(8 435 455)"/>
+  </g>
+  <g transform="translate(435,455) rotate(-22)">
+    <circle r="215" fill="#1E2F55" stroke="#D4A017" stroke-width="14"/>
+    <g fill="#D4A017">
+      <!-- stylised continents -->
+      <path d="M -150 -95 C -120 -150 -40 -165 -10 -125 C 15 -95 -30 -70 -55 -45 C -80 -20 -60 25 -95 30 C -140 35 -175 -40 -150 -95 Z"/>
+      <path d="M -70 55 C -40 40 0 60 -10 100 C -20 140 -50 185 -75 175 C -95 150 -100 75 -70 55 Z"/>
+      <path d="M 40 -150 C 90 -170 160 -130 170 -80 C 180 -40 140 -30 110 -45 C 85 -55 90 -20 60 -15 C 30 -10 20 -60 30 -95 C 33 -120 20 -140 40 -150 Z"/>
+      <path d="M 70 20 C 110 5 165 25 175 70 C 185 115 140 150 110 135 C 80 120 50 50 70 20 Z"/>
+    </g>
+    <ellipse rx="215" ry="70" fill="none" stroke="#F2D27A" stroke-width="5" opacity="0.6"/>
+  </g>
+  <!-- die -->
+  <g transform="translate(675,665) rotate(-12)">
+    <rect x="-135" y="-135" width="270" height="270" rx="44" fill="#14213D"/>
+    <rect x="-115" y="-115" width="230" height="230" rx="36" fill="#FBF5EA" stroke="#D4A017" stroke-width="10"/>
+    <g fill="#B3262E">
+      <circle cx="-56" cy="-56" r="22"/><circle cx="56" cy="-56" r="22"/>
+      <circle cx="0" cy="0" r="22"/>
+      <circle cx="-56" cy="56" r="22"/><circle cx="56" cy="56" r="22"/>
+    </g>
+  </g>
+  <!-- stars -->
+  <g fill="#F2D27A">
+    <path transform="translate(770,235) scale(1.6)" d="M0,-30 L7,-9 L29,-9 L11,4 L18,26 L0,12 L-18,26 L-11,4 L-29,-9 L-7,-9 Z"/>
+    <path transform="translate(205,250) scale(0.8)" d="M0,-30 L7,-9 L29,-9 L11,4 L18,26 L0,12 L-18,26 L-11,4 L-29,-9 L-7,-9 Z"/>
+  </g>
+  <circle cx="845" cy="360" r="8" fill="#FBF5EA"/>
+  <circle cx="160" cy="520" r="6" fill="#FBF5EA"/>
+  <circle cx="640" cy="150" r="5" fill="#FBF5EA"/>
+</g></svg>
+<div><h1>Sugoroku</h1><div class="by">Japanese New Year board game · by GameNightAtlas</div></div>
+</header>
+
+<section class="panel" id="setup">
+ <div class="lab">1 · Pick 2 to 6 travelers</div>
+ <div class="pcs" id="pcs"></div>
+ <div class="row"><label class="tog"><input type="checkbox" id="exact"> Exact finish (roll the exact number to reach Kyoto)</label></div>
+ <div class="row"><button class="go primary" id="start">Start the journey</button></div>
+</section>
+
+<section class="panel hide" id="game">
+ <div class="turn">
+  <div class="who" id="who"></div>
+  <div class="die" id="die" aria-label="Die"></div>
+ </div>
+ <div class="msg" id="msg" aria-live="polite"></div>
+ <div class="row"><button class="go act" id="roll">Roll the die</button></div>
+ <div class="end gl" id="goal"></div>
+ <div class="board" id="board"></div>
+ <div class="end st" id="startt"></div>
+ <div class="row"><button class="s" id="newg">New game</button></div>
+</section>
+
+<section class="panel hide win" id="win">
+ <div class="e" id="wine"></div>
+ <h2 id="wint"></h2>
+ <p id="winp" style="color:var(--soft);margin:6px 0 0"></p>
+ <div class="row"><button class="go primary" id="again">Play again</button><button class="s" id="change">Change travelers</button></div>
+</section>
+
+<footer>Printable party games from around the world: <a href="https://www.etsy.com/shop/GameNightAtlas">GameNightAtlas on Etsy</a></footer>
+</div>
+<script>
+const D={"start": ["🌉", "Nihonbashi, Tokyo"], "goal": ["🏯", "Kyoto"], "s": [[1, "🏮", "Lantern street", null, 0], [2, "🍡", "Dango stand", null, 0], [3, "🌅", "Sunrise at the sea", "again", 0], [4, "🚃", "Kawasaki", null, 0], [5, "🥟", "Yokohama Chinatown", "ahead", 2], [6, "🌊", "Seaside road", null, 0], [7, "⛩️", "Kamakura shrine", "again", 0], [8, "🐟", "Fish market", null, 0], [9, "🍙", "Rice ball picnic", null, 0], [10, "🏯", "Odawara Castle", null, 0], [11, "🌲", "Cedar avenue", null, 0], [12, "♨️", "Hakone hot spring", "miss", 0], [13, "📜", "Hakone checkpoint", "back", 2], [14, "⛵", "Lake Ashi", null, 0], [15, "🌸", "Cherry blossom path", null, 0], [16, "🗻", "First view of Fuji", "ahead", 3], [17, "🎐", "Wind chime shop", null, 0], [18, "🌉", "Oi River crossing", null, 0], [19, "🍵", "Shizuoka green tea", "miss", 0], [20, "🍊", "Mandarin orchard", null, 0], [21, "🏮", "Cozy inn", null, 0], [22, "🍱", "Hamamatsu eel lunch", "ahead", 2], [23, "🪁", "Kite festival", null, 0], [24, "🌾", "Rice fields", null, 0], [25, "🚄", "Bullet train", "ahead", 4], [26, "🍜", "Noodle shop", null, 0], [27, "🏯", "Nagoya Castle maze", "back", 3], [28, "🐚", "Kuwana clams", null, 0], [29, "🌳", "Forest path", null, 0], [30, "⛰️", "Suzuka mountain pass", "back", 2], [31, "🦌", "Deer crossing", null, 0], [32, "🛶", "Lake Biwa boat", "ahead", 2], [33, "🎎", "Doll shop", null, 0], [34, "🍡", "Last snack stop", null, 0], [35, "🌸", "Almost there!", "again", 0], [36, "⛩️", "Kyoto gate", null, 0]], "txt": {"ahead": "Go ahead {v}", "back": "Go back {v}", "miss": "Miss a turn", "again": "Roll again"}, "why": {"3": "Lucky sunrise!", "5": "Tasty dumplings!", "7": "Make a wish!", "12": "Too relaxing!", "13": "Show your pass!", "16": "Lucky view!", "19": "Tea break!", "22": "Full of energy!", "25": "Zoom!", "27": "Lost in the gardens!", "30": "Steep climb!", "32": "Smooth sailing!", "35": "So close!"}, "pc": [["🦊", "Fox"], ["🐱", "Cat"], ["🐰", "Rabbit"], ["🐶", "Dog"], ["🐵", "Monkey"], ["🐑", "Sheep"]]};const S=D.s;const GOAL=37;
+const $=id=>document.getElementById(id);
+let sel=[0,1],names={},P=[],cur=0,busy=false,ac=null,wl=null;
+function rnd(n){return Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*n)}
+function tone(f,d,t='sine'){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type=t;o.frequency.value=f;v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+async function wake(){try{if('wakeLock' in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wl)wake()});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function pcs(){$('pcs').innerHTML='';D.pc.forEach((p,k)=>{const on=sel.includes(k);const b=document.createElement('div');b.className='pc';b.setAttribute('role','button');b.setAttribute('tabindex','0');b.setAttribute('aria-pressed',String(on));
+ b.innerHTML=`<span class="e">${p[0]}</span><span>${p[1]}</span>`+(on?`<input aria-label="${p[1]} player name" maxlength="12" placeholder="Name" value="${esc(names[k]||'')}">`:'');
+ const tg=()=>{if(on){if(sel.length>2)sel=sel.filter(x=>x!==k)}else if(sel.length<6)sel.push(k);pcs()};
+ b.onclick=e=>{if(e.target.tagName!=='INPUT')tg()};b.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===b){e.preventDefault();tg()}};
+ const inp=b.querySelector('input');if(inp)inp.oninput=()=>{names[k]=inp.value.trim()};$('pcs').appendChild(b)})}
+function build(){const B=$('board');B.innerHTML='';
+ for(let r=5;r>=0;r--){for(let col=0;col<6;col++){const k=r%2===0?col:5-col;const n=r*6+k+1;const s=S[n-1];
+  const d=document.createElement('div');d.className='cell'+(s[3]?' '+s[3]:'');d.id='c'+n;d.title=s[2];d.innerHTML=`<span class="n">${n}</span><span class="e">${s[1]}</span><span class="tk"></span>`;B.appendChild(d)}}
+ $('goal').innerHTML=`<span class="e">${D.goal[0]}</span><span>GOAL<small>${D.goal[1]}</small></span><span class="tk" id="tkg"></span>`;
+ $('startt').innerHTML=`<span class="e">${D.start[0]}</span><span>START<small>${D.start[1]}</small></span><span class="tk" id="tks"></span>`}
+function draw(){document.querySelectorAll('.cell .tk').forEach(t=>t.textContent='');$('tkg').textContent='';$('tks').textContent='';
+ P.forEach(p=>{const t=p.pos===0?$('tks'):p.pos>=GOAL?$('tkg'):$('c'+p.pos).querySelector('.tk');t.textContent+=p.e})}
+function hl(n){document.querySelectorAll('.cell.hl').forEach(c=>c.classList.remove('hl'));if(n>0&&n<GOAL)$('c'+n).classList.add('hl')}
+const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function die(n){$('die').className='die'+(n===1?' one':'');$('die').innerHTML=[...Array(9)].map((_,i)=>`<i class="${n&&PIP[n].includes(i)?'on':''}"></i>`).join('');$('die').setAttribute('aria-label','Die shows '+(n||'nothing yet'))}
+function who(){const p=P[cur];$('who').innerHTML=`<span class="e">${p.e}</span><span>${esc(p.n)}'s turn</span>`}
+function say(h){$('msg').innerHTML=h}
+async function walk(p,to){const dir=to>p.pos?1:-1;while(p.pos!==to){p.pos+=dir;draw();hl(p.pos);tone(dir>0?560+p.pos*8:300,.07,'triangle');await sleep(230)}}
+function nextTurn(){cur=(cur+1)%P.length;who();$('roll').disabled=false;
+ const p=P[cur];if(p.skip){p.skip=false;say(`${p.e} <b>${esc(p.n)}</b> is still resting and misses this turn.`);$('roll').textContent='OK, next traveler';$('roll').dataset.skip='1'}else{$('roll').textContent='Roll the die';$('roll').dataset.skip=''}}
+$('roll').onclick=async()=>{if(busy)return;if($('roll').dataset.skip==='1'){nextTurn();return}
+ busy=true;$('roll').disabled=true;const p=P[cur];const d=rnd(6)+1;
+ const dd=$('die');dd.classList.remove('roll');void dd.offsetWidth;dd.classList.add('roll');for(let i=0;i<6;i++){die(rnd(6)+1);tone(200+rnd(200),.04,'square');await sleep(70)}die(d);
+ let to=p.pos+d;
+ if(to>GOAL){if($('exact').checked){say(`${p.e} rolled <b>${d}</b>. That's too many! You need exactly ${GOAL-p.pos} to reach Kyoto.`);busy=false;await sleep(400);nextTurn();return}to=GOAL}
+ say(`${p.e} <b>${esc(p.n)}</b> rolled a <b>${d}</b>!`);await sleep(250);await walk(p,to);
+ if(p.pos>=GOAL){win(p);busy=false;return}
+ const s=S[p.pos-1];const why=D.why[String(s[0])]||'';let again=false;
+ if(s[3]==='ahead'){say(`${s[1]} <b>${s[2]}</b>. ${why} Go ahead ${s[4]}.`);await sleep(700);await walk(p,Math.min(GOAL,p.pos+s[4]));if(p.pos>=GOAL){win(p);busy=false;return}}
+ else if(s[3]==='back'){say(`${s[1]} <b>${s[2]}</b>. ${why} Go back ${s[4]}.`);await sleep(700);await walk(p,Math.max(0,p.pos-s[4]))}
+ else if(s[3]==='miss'){p.skip=true;say(`${s[1]} <b>${s[2]}</b>. ${why} Miss your next turn.`);tone(260,.3)}
+ else if(s[3]==='again'){again=true;say(`${s[1]} <b>${s[2]}</b>. ${why} Roll again, ${esc(p.n)}!`);tone(880,.2)}
+ else say(`${p.e} <b>${esc(p.n)}</b> stops at ${s[1]} <b>${s[2]}</b>.`);
+ busy=false;$('roll').disabled=false;if(!again){await sleep(300);nextTurn()}};
+function win(p){hl(0);tone(523,.2);setTimeout(()=>tone(659,.2),160);setTimeout(()=>tone(784,.2),320);setTimeout(()=>tone(1047,.5),480);
+ setTimeout(()=>{$('game').classList.add('hide');$('win').classList.remove('hide');$('wine').textContent=p.e+' 🏯';$('wint').textContent=p.n+' reached Kyoto!';$('winp').textContent='The Great Traveler of the Tokaido. Happy New Year!'},900)}
+function start(){P=sel.slice().sort((a,b)=>a-b).map(k=>({e:D.pc[k][0],n:names[k]||D.pc[k][1],pos:0,skip:false}));cur=0;
+ $('setup').classList.add('hide');$('win').classList.add('hide');$('game').classList.remove('hide');build();draw();die(0);who();$('roll').disabled=false;$('roll').textContent='Roll the die';$('roll').dataset.skip='';
+ say('Everyone starts at Nihonbashi in Tokyo. First to reach Kyoto wins!');wake()}
+$('start').onclick=start;$('again').onclick=start;
+$('change').onclick=()=>{$('win').classList.add('hide');$('setup').classList.remove('hide');pcs()};
+$('newg').onclick=()=>{if(busy)return;$('game').classList.add('hide');$('setup').classList.remove('hide');pcs()};
+pcs();
+</script>
+</body>
+</html>
