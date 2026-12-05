@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fukuwarai – Japanese New Year Face Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a warm New Year morning at home, washi paper and plum blossoms, lots of giggling
+   IDEA: the phone hides the face and hands you one piece at a time; you tap where you think it goes, then the big reveal
+   COLOUR and TYPE: cream washi field, indigo ink, vermilion for actions, gold for the score; Poppins for big words, Inter for controls */
+:root{color-scheme:light;--bg:#FCF4E6;--bg2:#F4E4C6;--card:#FFFBF4;--ink:#2A2D45;--soft:#5C5F78;--navy:#1E2A5E;--navyD:#131B40;--red:#E2432B;--redD:#A82E1C;--gold:#D9A13B;--goldL:#F7E6C0;--line:#EADBC0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#FFF9EF,var(--bg) 55%,var(--bg2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:16px max(4vw,14px) 40px}
+header{display:flex;align-items:center;gap:12px}
+header svg{width:46px;height:46px;flex:none}
+h1{font:700 clamp(24px,5vw,32px)/1.05 Poppins,Inter,sans-serif;margin:0;color:var(--navy)}
+.by{font:600 13px Inter;color:var(--red)}
+.panel{margin-top:14px;background:var(--card);border-radius:22px;box-shadow:0 12px 26px rgba(40,30,10,.12);padding:16px;border:1px solid var(--line)}
+.lab{font:700 12px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.faces{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.fc{border:2px solid var(--line);background:#fff;border-radius:16px;padding:6px 4px 8px;cursor:pointer;font:600 13px Inter;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
+.fc svg{width:100%;aspect-ratio:1}
+.fc[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy);background:#F1F3FA}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:12px}
+input.nm{font:600 16px Inter;min-height:46px;border-radius:12px;border:2px solid var(--line);padding:0 12px;background:#fff;color:var(--ink);width:min(100%,260px)}
+.tog{display:flex;align-items:center;gap:8px;font:600 15px Inter;color:var(--soft);cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--navy)}
+button.go{font:700 18px Inter,sans-serif;min-height:54px;border-radius:14px;padding:0 24px;border:0;color:#fff;cursor:pointer}
+.primary{background:var(--navy);box-shadow:0 5px 0 var(--navyD)}
+.act{background:var(--red);box-shadow:0 5px 0 var(--redD)}
+button.s{font:600 15px Inter;min-height:46px;border-radius:12px;padding:0 16px;border:2px solid var(--navy);background:transparent;color:var(--navy);cursor:pointer}
+button.go:active{transform:translateY(3px);box-shadow:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stage{position:relative;margin-top:10px;border-radius:20px;overflow:hidden;background:#FFF6E6;border:2px solid var(--line);touch-action:manipulation}
+.stage svg{display:block;width:100%;height:auto}
+.cover{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#25336E,var(--navyD));display:none;align-items:flex-end;justify-content:center;padding:14px;color:#E9ECF7;font:600 14px Inter;pointer-events:none}
+.hidden .cover{display:flex}
+.hint{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:12px;min-height:64px}
+.hint .ic{width:64px;height:64px;background:#fff;border-radius:14px;border:2px solid var(--line);padding:4px;flex:none}
+.hint .tx{font:700 20px Poppins,sans-serif;color:var(--navy);line-height:1.15}
+.hint .tx small{display:block;font:600 13px Inter;color:var(--soft)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--red)}
+.score{text-align:center;margin-top:12px}
+.score b{display:block;font:700 54px/1 Poppins,sans-serif;color:var(--gold)}
+.score span{font:700 18px Poppins,sans-serif;color:var(--navy)}
+.list{margin:8px 0 0;padding:0;list-style:none}
+.list li{display:flex;justify-content:space-between;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line);font-weight:600}
+.list li em{font-style:normal;color:var(--soft);font-weight:400}
+.list li b{color:var(--navy)}
+.hide{display:none!important}
+.pop{animation:pop .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{0%{transform:scale(.94);opacity:0}100%{transform:none;opacity:1}}
+footer{margin-top:28px;text-align:center;color:var(--soft);font-size:14px}
+footer a{color:var(--navy)}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg viewBox="50 50 900 900" aria-hidden="true"><g><circle cx="500" cy="500" r="445" fill="#14213D"/>
+  <circle cx="500" cy="500" r="430" fill="none" stroke="#D4A017" stroke-width="10"/>
+  <circle cx="500" cy="500" r="410" fill="none" stroke="#D4A017" stroke-width="3" opacity="0.7"/>
+  <!-- desk globe -->
+  <g fill="none" stroke="#D4A017" stroke-linecap="round">
+    <!-- stand -->
+    <path d="M 435 735 L 435 790" stroke-width="22"/>
+    <path d="M 330 815 Q 435 770 540 815" stroke-width="22"/>
+    <!-- meridian ring -->
+    <path d="M 640 240 A 270 270 0 1 1 250 650" stroke-width="16" transform="rotate(8 435 455)"/>
+  </g>
+  <g transform="translate(435,455) rotate(-22)">
+    <circle r="215" fill="#1E2F55" stroke="#D4A017" stroke-width="14"/>
+    <g fill="#D4A017">
+      <!-- stylised continents -->
+      <path d="M -150 -95 C -120 -150 -40 -165 -10 -125 C 15 -95 -30 -70 -55 -45 C -80 -20 -60 25 -95 30 C -140 35 -175 -40 -150 -95 Z"/>
+      <path d="M -70 55 C -40 40 0 60 -10 100 C -20 140 -50 185 -75 175 C -95 150 -100 75 -70 55 Z"/>
+      <path d="M 40 -150 C 90 -170 160 -130 170 -80 C 180 -40 140 -30 110 -45 C 85 -55 90 -20 60 -15 C 30 -10 20 -60 30 -95 C 33 -120 20 -140 40 -150 Z"/>
+      <path d="M 70 20 C 110 5 165 25 175 70 C 185 115 140 150 110 135 C 80 120 50 50 70 20 Z"/>
+    </g>
+    <ellipse rx="215" ry="70" fill="none" stroke="#F2D27A" stroke-width="5" opacity="0.6"/>
+  </g>
+  <!-- die -->
+  <g transform="translate(675,665) rotate(-12)">
+    <rect x="-135" y="-135" width="270" height="270" rx="44" fill="#14213D"/>
+    <rect x="-115" y="-115" width="230" height="230" rx="36" fill="#FBF5EA" stroke="#D4A017" stroke-width="10"/>
+    <g fill="#B3262E">
+      <circle cx="-56" cy="-56" r="22"/><circle cx="56" cy="-56" r="22"/>
+      <circle cx="0" cy="0" r="22"/>
+      <circle cx="-56" cy="56" r="22"/><circle cx="56" cy="56" r="22"/>
+    </g>
+  </g>
+  <!-- stars -->
+  <g fill="#F2D27A">
+    <path transform="translate(770,235) scale(1.6)" d="M0,-30 L7,-9 L29,-9 L11,4 L18,26 L0,12 L-18,26 L-11,4 L-29,-9 L-7,-9 Z"/>
+    <path transform="translate(205,250) scale(0.8)" d="M0,-30 L7,-9 L29,-9 L11,4 L18,26 L0,12 L-18,26 L-11,4 L-29,-9 L-7,-9 Z"/>
+  </g>
+  <circle cx="845" cy="360" r="8" fill="#FBF5EA"/>
+  <circle cx="160" cy="520" r="6" fill="#FBF5EA"/>
+  <circle cx="640" cy="150" r="5" fill="#FBF5EA"/>
+</g></svg>
+<div><h1>Fukuwarai</h1><div class="by">Japanese New Year face game · by GameNightAtlas</div></div>
+</header>
+
+<section class="panel" id="pick">
+ <div class="lab">1 · Pick a face</div>
+ <div class="faces" id="faces"></div>
+ <div class="lab" style="margin-top:14px">2 · Who's playing?</div>
+ <div class="row"><input class="nm" id="nm" maxlength="16" placeholder="Player name (optional)" aria-label="Player name"></div>
+ <div class="row"><label class="tog"><input type="checkbox" id="tricky"> Tricky mode (pieces twist, face moves)</label></div>
+ <div class="row"><button class="go primary" id="look">Let's play</button></div>
+</section>
+
+<section class="panel hide" id="game">
+ <div class="lab" id="glab">Look closely</div>
+ <div class="stage" id="stage">
+  <svg id="board" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" aria-label="Face board"><g id="facewrap"><g id="face"></g><g id="guide"></g></g><g id="placed"></g></svg>
+  <div class="cover" id="cover">Eyes closed! Tap where the piece goes</div>
+ </div>
+ <div class="hint" id="hint"></div>
+ <div class="dots" id="dots"></div>
+ <div class="score hide" id="score"><b id="pts">0</b><span id="msg"></span></div>
+ <div class="row">
+  <button class="go act" id="close">Close my eyes</button>
+  <button class="go primary hide" id="again">Next player</button>
+  <button class="s hide" id="save">Save picture</button>
+  <button class="s hide" id="other">Pick another face</button>
+ </div>
+</section>
+
+<section class="panel" id="res">
+ <div class="lab">Fuku Scores</div>
+ <ul class="list" id="list"><li><em>No faces yet. Who goes first?</em></li></ul>
+</section>
+
+<footer>Printable party games from around the world: <a href="https://www.etsy.com/shop/GameNightAtlas">GameNightAtlas on Etsy</a></footer>
+</div>
+<script>
+const C=[{"k": "otafuku", "n": "Otafuku", "t": "The smiling lady of good luck, the classic Fukuwarai face", "face": "<path d=\"M 500 230 C 700 230 805 400 822 600 C 840 790 700 875 500 875 C 300 875 160 790 178 600 C 195 400 300 230 500 230 Z \" fill=\"#FFF8EE\" stroke=\"#1E2A5E\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M 192 560 C 170 330 320 196 500 196 C 680 196 830 330 808 560 C 770 430 650 350 528 338 L 500 300 L 472 338 C 350 350 230 430 192 560 Z \" fill=\"#1E2A5E\" stroke=\"#1E2A5E\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"318\" cy=\"700\" rx=\"64\" ry=\"46\" fill=\"#F49A93\"/><ellipse cx=\"682\" cy=\"700\" rx=\"64\" ry=\"46\" fill=\"#F49A93\"/>", "vb": [113, 153, 774, 769], "p": [{"l": "Left eyebrow", "svg": "<ellipse cx=\"385\" cy=\"450\" rx=\"48\" ry=\"22\" fill=\"#1E2A5E\"/>", "cx": 385.0, "cy": 450.0, "bb": [337, 428, 96, 44]}, {"l": "Right eyebrow", "svg": "<ellipse cx=\"615\" cy=\"450\" rx=\"48\" ry=\"22\" fill=\"#1E2A5E\"/>", "cx": 615.0, "cy": 450.0, "bb": [567, 428, 96, 44]}, {"l": "Left eye", "svg": "<path d=\"M 322 552 C 352 596 418 596 448 552\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 385.0, "cy": 574.0, "bb": [313, 543, 144, 62]}, {"l": "Right eye", "svg": "<path d=\"M 552 552 C 582 596 648 596 678 552\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 615.0, "cy": 574.0, "bb": [543, 543, 144, 62]}, {"l": "Nose", "svg": "<path d=\"M 500 610 C 478 650 486 672 514 668\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 496.0, "cy": 641.0, "bb": [471, 603, 50, 76]}, {"l": "Mouth", "svg": "<path d=\"M 418 728 C 445 806 555 806 582 728 C 540 750 460 750 418 728 Z \" fill=\"#E2432B\" stroke=\"#1E2A5E\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 500.0, "cy": 767.0, "bb": [414, 724, 173, 87]}]}, {"k": "hyottoko", "n": "Hyottoko", "t": "Otafuku's funny partner with the puckered mouth", "face": "<ellipse cx=\"196\" cy=\"590\" rx=\"44\" ry=\"66\" fill=\"#FBE0C3\" stroke=\"#1E2A5E\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"804\" cy=\"590\" rx=\"44\" ry=\"66\" fill=\"#FBE0C3\" stroke=\"#1E2A5E\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"500\" cy=\"565\" rx=\"305\" ry=\"330\" fill=\"#FBE0C3\" stroke=\"#1E2A5E\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M 200 440 C 300 350 700 350 800 440 L 795 515 C 700 432 300 432 205 515 Z \" fill=\"#1E2A5E\" stroke=\"#1E2A5E\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"785\" cy=\"368\" rx=\"52\" ry=\"36\" fill=\"#1E2A5E\" stroke=\"#1E2A5E\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"842\" cy=\"330\" rx=\"40\" ry=\"30\" fill=\"#1E2A5E\" stroke=\"#1E2A5E\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"270\" cy=\"450\" rx=\"13\" ry=\"13\" fill=\"#FFFFFF\"/><ellipse cx=\"350\" cy=\"415\" rx=\"13\" ry=\"13\" fill=\"#FFFFFF\"/><ellipse cx=\"430\" cy=\"400\" rx=\"13\" ry=\"13\" fill=\"#FFFFFF\"/><ellipse cx=\"510\" cy=\"397\" rx=\"13\" ry=\"13\" fill=\"#FFFFFF\"/><ellipse cx=\"590\" cy=\"404\" rx=\"13\" ry=\"13\" fill=\"#FFFFFF\"/><ellipse cx=\"670\" cy=\"420\" rx=\"13\" ry=\"13\" fill=\"#FFFFFF\"/><ellipse cx=\"745\" cy=\"448\" rx=\"13\" ry=\"13\" fill=\"#FFFFFF\"/>", "vb": [105, 188, 819, 754], "p": [{"l": "Left eyebrow", "svg": "<path d=\"M 316 528 C 346 486 410 484 436 512\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 376.0, "cy": 506.0, "bb": [306, 474, 140, 64]}, {"l": "Right eyebrow", "svg": "<path d=\"M 566 500 C 598 458 662 466 692 508\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 629.0, "cy": 483.0, "bb": [556, 448, 146, 70]}, {"l": "Left eye (big)", "svg": "<ellipse cx=\"380\" cy=\"590\" rx=\"46\" ry=\"46\" fill=\"#FFFFFF\" stroke=\"#1E2A5E\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"392\" cy=\"596\" rx=\"19\" ry=\"19\" fill=\"#1E2A5E\"/>", "cx": 380.0, "cy": 590.0, "bb": [329, 539, 102, 102]}, {"l": "Right eye (small)", "svg": "<ellipse cx=\"622\" cy=\"584\" rx=\"28\" ry=\"28\" fill=\"#FFFFFF\" stroke=\"#1E2A5E\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"616\" cy=\"588\" rx=\"12\" ry=\"12\" fill=\"#1E2A5E\"/>", "cx": 622.0, "cy": 584.0, "bb": [590, 552, 65, 65]}, {"l": "Nose", "svg": "<ellipse cx=\"500\" cy=\"672\" rx=\"36\" ry=\"27\" fill=\"#F2B48C\" stroke=\"#1E2A5E\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 500.0, "cy": 672.0, "bb": [459, 640, 82, 64]}, {"l": "Mouth", "svg": "<ellipse cx=\"604\" cy=\"772\" rx=\"42\" ry=\"42\" fill=\"#E2432B\" stroke=\"#1E2A5E\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"604\" cy=\"772\" rx=\"16\" ry=\"16\" fill=\"#7A1F17\"/>", "cx": 604.0, "cy": 772.0, "bb": [557, 725, 94, 94]}]}, {"k": "daruma", "n": "Daruma", "t": "The lucky wishing doll that never stays down", "face": "<path d=\"M 500 135 C 765 135 905 330 905 565 C 905 795 745 905 500 905 C 255 905 95 795 95 565 C 95 330 235 135 500 135 Z \" fill=\"#E2432B\" stroke=\"#1E2A5E\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"500\" cy=\"520\" rx=\"255\" ry=\"232\" fill=\"#FFF8EE\" stroke=\"#1E2A5E\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M 290 815 C 400 862 600 862 710 815\" fill=\"none\" stroke=\"#D9A13B\" stroke-width=\"20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"168\" cy=\"600\" rx=\"26\" ry=\"26\" fill=\"#D9A13B\"/><ellipse cx=\"832\" cy=\"600\" rx=\"26\" ry=\"26\" fill=\"#D9A13B\"/>", "vb": [48, 88, 904, 864], "p": [{"l": "Left eyebrow", "svg": "<path d=\"M 300 425 C 325 360 430 360 462 408 C 420 392 360 395 322 445 Z \" fill=\"#1E2A5E\" stroke=\"#1E2A5E\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 381.0, "cy": 402.5, "bb": [298, 358, 166, 89]}, {"l": "Right eyebrow", "svg": "<path d=\"M 700 425 C 675 360 570 360 538 408 C 580 392 640 395 678 445 Z \" fill=\"#1E2A5E\" stroke=\"#1E2A5E\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 619.0, "cy": 402.5, "bb": [536, 358, 166, 89]}, {"l": "Left eye", "svg": "<ellipse cx=\"390\" cy=\"495\" rx=\"56\" ry=\"56\" fill=\"#FFFFFF\" stroke=\"#1E2A5E\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"392\" cy=\"500\" rx=\"22\" ry=\"22\" fill=\"#1E2A5E\"/>", "cx": 390.0, "cy": 495.0, "bb": [329, 434, 122, 122]}, {"l": "Right eye", "svg": "<ellipse cx=\"610\" cy=\"495\" rx=\"56\" ry=\"56\" fill=\"#FFFFFF\" stroke=\"#1E2A5E\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"608\" cy=\"500\" rx=\"22\" ry=\"22\" fill=\"#1E2A5E\"/>", "cx": 610.0, "cy": 495.0, "bb": [549, 434, 122, 122]}, {"l": "Mustache", "svg": "<path d=\"M 500 602 C 452 570 382 578 360 624 C 402 612 452 617 500 634 C 548 617 598 612 640 624 C 618 578 548 570 500 602 Z \" fill=\"#1E2A5E\" stroke=\"#1E2A5E\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 500.0, "cy": 602.0, "bb": [358, 568, 284, 68]}, {"l": "Mouth", "svg": "<path d=\"M 448 668 C 468 708 532 708 552 668 Z \" fill=\"#E2432B\" stroke=\"#1E2A5E\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 500.0, "cy": 688.0, "bb": [444, 664, 113, 49]}]}, {"k": "lucky-cat", "n": "Lucky Cat", "t": "Maneki-neko, the cat that waves in good fortune", "face": "<path d=\"M 232 380 L 262 130 L 430 278 Z \" fill=\"#FFFFFF\" stroke=\"#1E2A5E\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M 268 330 L 284 196 L 374 282 Z \" fill=\"#F49A93\"/><path d=\"M 768 380 L 738 130 L 570 278 Z \" fill=\"#FFFFFF\" stroke=\"#1E2A5E\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M 732 330 L 716 196 L 626 282 Z \" fill=\"#F49A93\"/><ellipse cx=\"500\" cy=\"530\" rx=\"322\" ry=\"282\" fill=\"#FFFFFF\"/><ellipse cx=\"385\" cy=\"345\" rx=\"85\" ry=\"52\" fill=\"#F2A65A\"/><ellipse cx=\"660\" cy=\"318\" rx=\"52\" ry=\"34\" fill=\"#3A3A46\"/><ellipse cx=\"500\" cy=\"530\" rx=\"322\" ry=\"282\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M 258 752 C 400 832 600 832 742 752 L 732 806 C 600 882 400 882 268 806 Z \" fill=\"#E2432B\" stroke=\"#1E2A5E\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"500\" cy=\"862\" rx=\"42\" ry=\"42\" fill=\"#D9A13B\" stroke=\"#1E2A5E\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M 470 868 L 530 868\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "vb": [126, 83, 748, 866], "p": [{"l": "Left eye", "svg": "<path d=\"M 328 508 C 358 456 420 456 450 508\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 389.0, "cy": 482.0, "bb": [319, 447, 140, 70]}, {"l": "Right eye", "svg": "<path d=\"M 550 508 C 580 456 642 456 672 508\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 611.0, "cy": 482.0, "bb": [541, 447, 140, 70]}, {"l": "Nose", "svg": "<path d=\"M 468 572 L 532 572 L 500 608 Z \" fill=\"#F49A93\" stroke=\"#1E2A5E\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 500.0, "cy": 590.0, "bb": [464, 568, 72, 44]}, {"l": "Mouth", "svg": "<path d=\"M 440 626 C 455 664 492 664 500 628 C 508 664 545 664 560 626\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 500.0, "cy": 645.0, "bb": [434, 620, 132, 50]}, {"l": "Left whiskers", "svg": "<path d=\"M 300 592 L 176 570 M 300 622 L 170 628 M 300 652 L 182 684\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 235.0, "cy": 627.0, "bb": [166, 566, 138, 122]}, {"l": "Right whiskers", "svg": "<path d=\"M 700 592 L 824 570 M 700 622 L 830 628 M 700 652 L 818 684\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 765.0, "cy": 627.0, "bb": [696, 566, 138, 122]}]}, {"k": "sheep", "n": "Year of the Sheep", "t": "2027 is the Year of the Sheep in the Japanese zodiac", "face": "<path d=\"M 268 560 C 160 528 100 590 128 628 C 168 656 236 626 272 604 Z \" fill=\"#F6D8C8\" stroke=\"#1E2A5E\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M 732 560 C 840 528 900 590 872 628 C 832 656 764 626 728 604 Z \" fill=\"#F6D8C8\" stroke=\"#1E2A5E\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"300\" cy=\"340\" rx=\"92\" ry=\"92\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"420\" cy=\"262\" rx=\"96\" ry=\"96\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"580\" cy=\"262\" rx=\"96\" ry=\"96\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"700\" cy=\"340\" rx=\"92\" ry=\"92\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"238\" cy=\"480\" rx=\"82\" ry=\"82\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"762\" cy=\"480\" rx=\"82\" ry=\"82\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"500\" cy=\"230\" rx=\"90\" ry=\"90\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"300\" cy=\"340\" rx=\"92\" ry=\"92\" fill=\"#FFFFFF\"/><ellipse cx=\"420\" cy=\"262\" rx=\"96\" ry=\"96\" fill=\"#FFFFFF\"/><ellipse cx=\"580\" cy=\"262\" rx=\"96\" ry=\"96\" fill=\"#FFFFFF\"/><ellipse cx=\"700\" cy=\"340\" rx=\"92\" ry=\"92\" fill=\"#FFFFFF\"/><ellipse cx=\"238\" cy=\"480\" rx=\"82\" ry=\"82\" fill=\"#FFFFFF\"/><ellipse cx=\"762\" cy=\"480\" rx=\"82\" ry=\"82\" fill=\"#FFFFFF\"/><ellipse cx=\"500\" cy=\"230\" rx=\"90\" ry=\"90\" fill=\"#FFFFFF\"/><ellipse cx=\"500\" cy=\"610\" rx=\"212\" ry=\"250\" fill=\"#FFE9D6\" stroke=\"#1E2A5E\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"425\" cy=\"382\" rx=\"62\" ry=\"62\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"500\" cy=\"360\" rx=\"66\" ry=\"66\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"575\" cy=\"382\" rx=\"62\" ry=\"62\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"425\" cy=\"382\" rx=\"62\" ry=\"62\" fill=\"#FFFFFF\"/><ellipse cx=\"500\" cy=\"360\" rx=\"66\" ry=\"66\" fill=\"#FFFFFF\"/><ellipse cx=\"575\" cy=\"382\" rx=\"62\" ry=\"62\" fill=\"#FFFFFF\"/>", "vb": [54, 86, 892, 821], "p": [{"l": "Left eye", "svg": "<ellipse cx=\"430\" cy=\"572\" rx=\"23\" ry=\"31\" fill=\"#1E2A5E\"/><ellipse cx=\"437\" cy=\"560\" rx=\"8\" ry=\"8\" fill=\"#FFFFFF\"/>", "cx": 430.0, "cy": 572.0, "bb": [407, 541, 46, 62]}, {"l": "Right eye", "svg": "<ellipse cx=\"570\" cy=\"572\" rx=\"23\" ry=\"31\" fill=\"#1E2A5E\"/><ellipse cx=\"577\" cy=\"560\" rx=\"8\" ry=\"8\" fill=\"#FFFFFF\"/>", "cx": 570.0, "cy": 572.0, "bb": [547, 541, 46, 62]}, {"l": "Nose", "svg": "<path d=\"M 500 704 C 468 684 452 662 478 656 C 490 653 500 660 500 669 C 500 660 510 653 522 656 C 548 662 532 684 500 704 Z \" fill=\"#F28E8E\" stroke=\"#1E2A5E\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 500.0, "cy": 678.5, "bb": [448, 649, 104, 59]}, {"l": "Mouth", "svg": "<path d=\"M 458 744 C 478 776 500 766 500 744 C 500 766 522 776 542 744\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"11\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 500.0, "cy": 760.0, "bb": [452, 738, 95, 43]}, {"l": "Left cheek", "svg": "<ellipse cx=\"372\" cy=\"680\" rx=\"42\" ry=\"27\" fill=\"#F49A93\"/>", "cx": 372.0, "cy": 680.0, "bb": [330, 653, 84, 54]}, {"l": "Right cheek", "svg": "<ellipse cx=\"628\" cy=\"680\" rx=\"42\" ry=\"27\" fill=\"#F49A93\"/>", "cx": 628.0, "cy": 680.0, "bb": [586, 653, 84, 54]}]}, {"k": "snowman", "n": "Yukidaruma", "t": "A cozy Japanese snowman for winter fun", "face": "<path d=\"M 262 812 C 400 880 600 880 738 812 L 748 872 C 600 940 400 940 252 872 Z \" fill=\"#2F7D5B\" stroke=\"#1E2A5E\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"500\" cy=\"570\" rx=\"300\" ry=\"290\" fill=\"#FFFFFF\" stroke=\"#1E2A5E\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M 568 760 C 680 730 760 640 772 540 C 800 690 690 830 520 852 Z \" fill=\"#DCE7F5\"/><ellipse cx=\"500\" cy=\"570\" rx=\"300\" ry=\"290\" fill=\"none\" stroke=\"#1E2A5E\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M 236 400 C 236 190 764 190 764 400 Z \" fill=\"#E2432B\" stroke=\"#1E2A5E\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"214\" y=\"380\" width=\"572\" height=\"78\" rx=\"34\" fill=\"#B9302A\" stroke=\"#1E2A5E\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"500\" cy=\"178\" rx=\"56\" ry=\"56\" fill=\"#FFFFFF\" stroke=\"#1E2A5E\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M 330 300 L 330 382 M 420 262 L 420 382 M 510 252 L 510 382 M 600 262 L 600 382 M 690 300 L 690 382\" fill=\"none\" stroke=\"#F07A63\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "vb": [153, 76, 694, 909], "p": [{"l": "Left eyebrow", "svg": "<path d=\"M 330 506 L 452 486 M 382 498 L 400 468\" fill=\"none\" stroke=\"#7A4E2D\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 391.0, "cy": 487.0, "bb": [323, 461, 136, 52]}, {"l": "Right eyebrow", "svg": "<path d=\"M 548 486 L 670 506 M 600 494 L 618 466\" fill=\"none\" stroke=\"#7A4E2D\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 609.0, "cy": 486.0, "bb": [541, 459, 136, 54]}, {"l": "Left eye", "svg": "<ellipse cx=\"402\" cy=\"562\" rx=\"30\" ry=\"30\" fill=\"#1E2A5E\"/><ellipse cx=\"412\" cy=\"552\" rx=\"9\" ry=\"9\" fill=\"#FFFFFF\"/>", "cx": 402.0, "cy": 562.0, "bb": [372, 532, 60, 60]}, {"l": "Right eye", "svg": "<ellipse cx=\"598\" cy=\"562\" rx=\"30\" ry=\"30\" fill=\"#1E2A5E\"/><ellipse cx=\"608\" cy=\"552\" rx=\"9\" ry=\"9\" fill=\"#FFFFFF\"/>", "cx": 598.0, "cy": 562.0, "bb": [568, 532, 60, 60]}, {"l": "Carrot nose", "svg": "<path d=\"M 488 600 L 650 640 L 488 664 Z \" fill=\"#EE7D2B\" stroke=\"#1E2A5E\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M 540 618 L 548 636 M 590 630 L 596 644\" fill=\"none\" stroke=\"#B85A1A\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cx": 569.0, "cy": 632.0, "bb": [484, 596, 170, 72]}, {"l": "Mouth", "svg": "<ellipse cx=\"420\" cy=\"718\" rx=\"14\" ry=\"14\" fill=\"#1E2A5E\"/><ellipse cx=\"456\" cy=\"744\" rx=\"14\" ry=\"14\" fill=\"#1E2A5E\"/><ellipse cx=\"500\" cy=\"754\" rx=\"14\" ry=\"14\" fill=\"#1E2A5E\"/><ellipse cx=\"544\" cy=\"744\" rx=\"14\" ry=\"14\" fill=\"#1E2A5E\"/><ellipse cx=\"580\" cy=\"718\" rx=\"14\" ry=\"14\" fill=\"#1E2A5E\"/>", "cx": 500.0, "cy": 736.0, "bb": [406, 704, 188, 64]}]}];
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+let ci=0,order=[],step=0,placed=[],fdx=0,fdy=0,state='pick',ac=null,wl=null,scores=[];
+function rnd(n){return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*n}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function tone(f,d,t='sine'){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type=t;o.frequency.value=f;v.gain.setValueAtTime(.14,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+async function wake(){try{if('wakeLock' in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function full(c){return c.face+c.p.map(p=>p.svg).join('')}
+C.forEach((c,k)=>{const b=document.createElement('button');b.className='fc';b.setAttribute('aria-pressed',k===0?'true':'false');
+ b.innerHTML=`<svg viewBox="${c.vb.join(' ')}" aria-hidden="true">${full(c)}</svg>${c.n}`;
+ b.onclick=()=>{ci=k;document.querySelectorAll('.fc').forEach((x,j)=>x.setAttribute('aria-pressed',String(j===k)))};$('faces').appendChild(b)});
+function setVB(){const c=C[ci];const pad=c.vb[2]*0.12;$('board').setAttribute('viewBox',[c.vb[0]-pad,c.vb[1]-pad,c.vb[2]+2*pad,c.vb[3]+2*pad].join(' '))}
+function dots(){$('dots').innerHTML=order.map((_,k)=>`<i class="${k<step?'on':''}"></i>`).join('')}
+function hint(){const c=C[ci];if(step>=order.length){$('hint').innerHTML='';return}const p=c.p[order[step]];
+ $('hint').innerHTML=`<svg class="ic" viewBox="${p.bb[0]-20} ${p.bb[1]-20} ${p.bb[2]+40} ${p.bb[3]+40}" aria-hidden="true">${p.svg}</svg><div class="tx"><small>Piece ${step+1} of ${order.length}</small>${p.l}</div>`}
+function look(){const c=C[ci];state='look';setVB();fdx=fdy=0;$('facewrap').setAttribute('transform','');
+ $('face').innerHTML=c.face;$('guide').innerHTML=c.p.map(p=>p.svg).join('');$('placed').innerHTML='';placed=[];step=0;order=shuffle(c.p.map((_,k)=>k));
+ $('stage').classList.remove('hidden');$('hint').classList.remove('hide');$('glab').textContent='Look closely: '+c.n;$('hint').innerHTML='<div class="tx" style="text-align:center"><small>Remember where everything goes</small>Ready?</div>';$('dots').innerHTML='';
+ $('score').classList.add('hide');['again','save','other'].forEach(i=>$(i).classList.add('hide'));$('close').classList.remove('hide');
+ $('pick').classList.add('hide');$('game').classList.remove('hide');const g=$('game');g.classList.remove('pop');void g.offsetWidth;g.classList.add('pop');wake();g.scrollIntoView({behavior:'smooth',block:'start'})}
+$('look').onclick=look;
+$('close').onclick=()=>{state='hide';$('guide').innerHTML='';
+ if($('tricky').checked){const c=C[ci];fdx=(rnd(2)-1)*c.vb[2]*0.08;fdy=(rnd(2)-1)*c.vb[3]*0.08;$('facewrap').setAttribute('transform',`translate(${fdx.toFixed(1)} ${fdy.toFixed(1)})`)}
+ $('stage').classList.add('hidden');$('close').classList.add('hide');$('glab').textContent='Eyes closed!';hint();dots();tone(330,.25,'triangle')};
+$('stage').addEventListener('pointerdown',e=>{if(state!=='hide')return;const sv=$('board');const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse());
+ const c=C[ci],k=order[step],p=c.p[k];const rot=$('tricky').checked?(rnd(70)-35):0;
+ const g=document.createElementNS(NS,'g');g.setAttribute('transform',`translate(${(q.x-p.cx).toFixed(1)} ${(q.y-p.cy).toFixed(1)}) rotate(${rot.toFixed(1)} ${p.cx} ${p.cy})`);g.innerHTML=p.svg;$('placed').appendChild(g);
+ placed.push({k,x:q.x,y:q.y});step++;tone(520+step*60,.12);dots();hint();if(step>=order.length)setTimeout(reveal,250)});
+function reveal(){state='done';$('stage').classList.remove('hidden');const c=C[ci];
+ let tot=0;placed.forEach(o=>{const p=c.p[o.k];const d=Math.hypot(o.x-(p.cx+fdx),o.y-(p.cy+fdy));tot+=Math.max(0,1-d/(c.vb[2]*0.3))*100});
+ const sc=Math.round(tot/placed.length);$('pts').textContent=sc;
+ $('msg').textContent=sc>=90?'Perfect fortune!':sc>=70?'Great luck this year!':sc>=40?'A lucky laugh!':'The biggest laugh of the year!';
+ $('score').classList.remove('hide');$('glab').textContent='Reveal!';$('hint').classList.add('hide');$('dots').innerHTML='';
+ ['again','save','other'].forEach(i=>$(i).classList.remove('hide'));
+ const nm=$('nm').value.trim()||('Player '+(scores.length+1));scores.unshift({nm,f:c.n,sc});
+ $('list').innerHTML=scores.slice(0,12).map(s=>`<li><span>${esc(s.nm)} <em>· ${esc(s.f)}</em></span><b>${s.sc}</b></li>`).join('');
+ tone(523,.18);setTimeout(()=>tone(659,.18),150);setTimeout(()=>tone(784,.35),300);
+ const st=$('stage');st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop')}
+$('again').onclick=()=>{$('nm').value='';$('game').classList.add('hide');$('pick').classList.remove('hide');$('nm').focus()};
+$('other').onclick=()=>{$('game').classList.add('hide');$('pick').classList.remove('hide')};
+$('save').onclick=()=>{try{const sv=$('board');const vb=sv.getAttribute('viewBox').split(' ').map(Number);
+ const src=`<svg xmlns="${NS}" viewBox="${vb.join(' ')}" width="1000" height="${Math.round(1000*vb[3]/vb[2])}"><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#FFF6E6"/>${sv.innerHTML}</svg>`;
+ const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;cv.getContext('2d').drawImage(img,0,0);
+  const a=document.createElement('a');a.download='fukuwarai-'+C[ci].k+'.png';a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()};
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)}catch(e){}};
+</script>
+</body>
+</html>
