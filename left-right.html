@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Left Right Christmas Gift Exchange · GameNightAtlas</title>
+<meta name="theme-color" content="#14213D">
+<style>
+:root{--navy:#14213D;--gold:#D4A017;--lgold:#F2D27A;--red:#C8323A;--teal:#13838A;--mint:#CFEDE3;--cream:#FBF5EA;--ink:#1d2433}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 18px 16px;text-align:center;position:relative}
+header .brand{font:600 12px/1 Inter,sans-serif;letter-spacing:.22em;color:var(--lgold);text-transform:uppercase}
+header h1{font-family:"Crimson Text",Georgia,serif;font-weight:700;font-size:26px;margin:6px 0 0;letter-spacing:.01em}
+header h1 span{color:var(--lgold)}
+.deco{height:6px;background:repeating-linear-gradient(90deg,var(--red) 0 18px,#fff 18px 24px,var(--teal) 24px 42px,#fff 42px 48px)}
+nav{display:flex;gap:8px;padding:12px 14px 4px;max-width:720px;margin:0 auto}
+nav button{flex:1;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:10px 6px;font:700 14px Inter,sans-serif;cursor:pointer}
+nav button.on{background:var(--navy);color:#fff}
+main{max-width:720px;margin:0 auto;padding:10px 14px 40px}
+.card{background:#fff;border-radius:18px;padding:16px 16px;margin:12px 0;box-shadow:0 2px 0 rgba(20,33,61,.08),0 6px 18px rgba(20,33,61,.06);border:1px solid #efe5d2}
+.story{display:flex;align-items:center;gap:14px;cursor:pointer}
+.story .num{flex:0 0 44px;height:44px;border-radius:50%;background:var(--mint);color:var(--teal);display:grid;place-items:center;font:700 18px "Crimson Text",Georgia,serif}
+.story h3{margin:0;font:700 19px/1.2 "Crimson Text",Georgia,serif;color:var(--navy)}
+.story p{margin:3px 0 0;font-size:13px;color:#5b6475}
+.story .go{margin-left:auto;color:var(--gold);font-size:22px}
+.pill{display:inline-block;font:700 11px Inter,sans-serif;padding:3px 8px;border-radius:999px;margin-right:4px;color:#fff}
+.pl{background:var(--red)}.pr{background:var(--teal)}.pa{background:var(--gold);color:var(--navy)}
+h2{font:700 22px "Crimson Text",Georgia,serif;color:var(--navy);margin:14px 0 4px}
+.muted{color:#5b6475;font-size:14px;line-height:1.5}
+/* reader */
+#reader .bar{position:sticky;top:0;z-index:5;background:var(--cream);display:flex;gap:8px;align-items:center;padding:8px 0}
+#reader .bar button{border:0;background:var(--navy);color:#fff;border-radius:12px;padding:9px 12px;font:700 14px Inter,sans-serif;cursor:pointer}
+#reader .bar .sp{flex:1}
+#rtitle{font:700 26px/1.15 "Crimson Text",Georgia,serif;color:var(--navy);margin:6px 0 2px}
+#rtext p{font-family:Georgia,"Crimson Text",serif;font-size:var(--fs,21px);line-height:1.6;margin:0 0 .9em}
+.w{display:inline-block;font:800 .82em/1 Inter,sans-serif;letter-spacing:.04em;padding:.28em .45em .24em;border-radius:.4em;color:#fff;white-space:nowrap;vertical-align:.06em}
+.w.L{background:var(--red)}.w.R{background:var(--teal)}.w.A{background:var(--gold);color:var(--navy)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.end{text-align:center;padding:18px;border:2px dashed var(--gold);border-radius:16px;font:700 20px "Crimson Text",Georgia,serif;color:var(--navy);background:#fff}
+/* quick caller */
+#big{height:46vh;min-height:260px;border-radius:24px;display:grid;place-items:center;text-align:center;color:#fff;background:var(--navy);margin:12px 0;user-select:none;cursor:pointer;transition:background .2s}
+#big .arrow{font-size:96px;line-height:1}
+#big .word{font:900 54px Inter,sans-serif;letter-spacing:.06em}
+#big .sub{font:600 15px Inter,sans-serif;opacity:.85;margin-top:6px}
+#big.L{background:var(--red)}#big.R{background:var(--teal)}#big.A{background:var(--gold);color:var(--navy)}#big.S{background:#2c7a3f}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+#big.pop>div{animation:pop .35s ease}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.row label{font:600 14px Inter,sans-serif;color:var(--navy)}
+select,.btn{font:700 15px Inter,sans-serif;border-radius:12px;padding:10px 12px;border:2px solid var(--navy);background:#fff;color:var(--navy)}
+.btn.main{background:var(--gold);border-color:var(--gold);color:var(--navy);flex:1;padding:14px}
+.prog{height:8px;background:#eadfca;border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+ol.rules{padding-left:20px;line-height:1.55;font-size:15px}
+ol.rules li{margin:6px 0}
+footer{text-align:center;font-size:11px;color:#8a8f99;padding:20px 12px 30px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">GameNightAtlas</div>
+  <h1>Left <span>&amp;</span> Right Gift Exchange</h1>
+</header>
+<div class="deco"></div>
+<nav>
+  <button id="tStories" class="on" onclick="tab('stories')">📖 Stories</button>
+  <button id="tQuick" onclick="tab('quick')">⚡ Quick Caller</button>
+  <button id="tRules" onclick="tab('rules')">📋 Rules</button>
+</nav>
+<main>
+  <section id="stories">
+    <h2>Pick a story to read aloud</h2>
+    <p class="muted">Direction words are highlighted, so the reader never misses one. Every time you read one, everyone passes their gift that way.</p>
+    <div class="legend"><span class="pill pl">LEFT ←</span><span class="pill pr">RIGHT →</span><span class="pill pa">ACROSS ↕</span></div>
+    <div id="list"></div>
+  </section>
+
+  <section id="reader" class="hide">
+    <div class="bar">
+      <button onclick="tab('stories')">← Back</button>
+      <span class="sp"></span>
+      <button onclick="fs(-2)" aria-label="Smaller text">A−</button>
+      <button onclick="fs(2)" aria-label="Bigger text">A+</button>
+    </div>
+    <div id="rtitle"></div>
+    <div class="legend" id="rcount"></div>
+    <div id="rtext"></div>
+    <div class="end">🎁 The End: keep the gift you're holding!</div>
+  </section>
+
+  <section id="quick" class="hide">
+    <h2>Quick Caller</h2>
+    <p class="muted">No story? No problem. Tap the big box (or press Auto) and pass your gift the way the screen says. When the calls run out, everyone keeps the gift in their hands.</p>
+    <div class="row">
+      <label>Calls <select id="nCalls"><option>10</option><option selected>20</option><option>30</option><option>40</option></select></label>
+      <label><input type="checkbox" id="useAcross"> Include ACROSS</label>
+      <label>Speed <select id="speed"><option value="4000">Relaxed</option><option value="2500" selected>Normal</option><option value="1500">Fast!</option></select></label>
+    </div>
+    <div class="prog"><i id="progBar"></i></div>
+    <div id="big" onclick="nextCall()"><div><div class="arrow">🎁</div><div class="word">READY?</div><div class="sub">Tap here for the first call</div></div></div>
+    <div class="row">
+      <button class="btn main" id="autoBtn" onclick="toggleAuto()">▶ Auto</button>
+      <button class="btn" onclick="resetCalls()">↺ Restart</button>
+      <button class="btn" id="sndBtn" onclick="toggleSound()">🔔 Sound on</button>
+    </div>
+  </section>
+
+  <section id="rules" class="hide">
+    <h2>How to play</h2>
+    <ol class="rules">
+      <li>Everyone brings one wrapped gift and sits in a circle holding it.</li>
+      <li>One person is the reader. Choose a story (or use the Quick Caller).</li>
+      <li>Every time the reader says <span class="pill pl">LEFT</span>, everyone passes their gift to the person on their left.</li>
+      <li>Every time the reader says <span class="pill pr">RIGHT</span>, everyone passes to the right.</li>
+      <li>Bonus story only: <span class="pill pa">ACROSS</span> means swap gifts with the person sitting across from you. (Odd number of players? Swap with whoever is closest to straight across.)</li>
+      <li>When the story ends, the gift in your hands is yours to keep and open!</li>
+    </ol>
+    <h2>Reader tips</h2>
+    <ul class="rules">
+      <li>Pause a second after each direction word so gifts can move.</li>
+      <li>Want chaos? Read faster as the story goes on.</li>
+      <li>Watch the sneaky ones: “all RIGHT” and “nothing LEFT” count too!</li>
+    </ul>
+  </section>
+</main>
+<footer>© GameNightAtlas · For personal use only. Please do not share or resell.</footer>
+<script>
+const STORIES = [{"title": "The Christmas Eve Mix-Up", "tag": "Classic family story", "who": "Families & all ages", "paras": ["It was Christmas Eve, and the Miller family had only a few hours LEFT to get ready for their big holiday party. Mom looked at her long list and said, “If we start RIGHT now, we can still finish everything on time.”", "Dad hurried into the kitchen and turned RIGHT at the fridge, where the cookie dough was waiting. He rolled it, cut it and slid the first tray into the oven RIGHT away. But when he turned around, there were only three cookies LEFT on the plate. Max the dog was licking his lips!", "Grandma laughed. “That dog knows RIGHT from wrong. He just doesn’t care!”", "Meanwhile, little Lily was wrapping presents. She put the red paper on the LEFT and the green paper on the RIGHT, but somehow every gift ended up wrapped in both. “It looks festive,” she shrugged. “That’s all RIGHT.”", "Then Uncle Joe arrived with a huge box under his LEFT arm and a pumpkin pie in his RIGHT hand. He tripped on the doormat. The pie flew LEFT, the box flew RIGHT, and Max caught… the pie, of course.", "“There’s nothing LEFT of my pie,” sighed Uncle Joe, “but at least the box is all RIGHT!”", "Soon the doorbell rang again and again. Guests came in on the LEFT, coats piled up on the RIGHT, and the living room filled with laughter. Mom checked the clock. “Ten minutes LEFT until the gift game!”", "Everyone sat down in a big circle. Lily asked, “Do we pass to the LEFT or to the RIGHT?” Grandma winked. “Just listen carefully and you’ll get it RIGHT.”", "Outside the snow kept falling, the lights twinkled LEFT and RIGHT, and the Millers agreed it was the best Christmas Eve they had ever had. And the gift you are holding RIGHT now? It’s yours to keep. Merry Christmas!"], "c": {"LEFT": 10, "RIGHT": 14, "ACROSS": 0, "words": 307, "minutes": 3}}, {"title": "Santa’s Trip Around the World", "tag": "GameNightAtlas special", "who": "Families & curious kids", "paras": ["On Christmas Eve, Santa unfolded his giant map and said, “We have the whole world LEFT to visit, so we’d better go RIGHT now!” The reindeer leapt into the sky and turned LEFT over the North Pole.", "First stop: Mexico. Santa landed RIGHT beside a plaza full of piñatas and bright red poinsettias. He LEFT a gift by every door, then flew off to the RIGHT… wait, wrong way! Rudolph quickly turned the sleigh LEFT again.", "In Germany, real candles glowed on the Christmas trees. Santa parked the sleigh to the LEFT of a chimney and nibbled a piece of spiced gingerbread someone had LEFT out for him.", "Next came Sweden, where the windows still glowed with candles from Saint Lucia’s Day. Santa tiptoed LEFT, then RIGHT, then LEFT again so he wouldn’t wake the sleeping cats.", "Over Italy, Santa waved to his old friend La Befana, who was busy getting ready for her own big night in January. “See you soon!” she called. “You’re doing everything RIGHT!”", "Above Japan, the city lights were so bright that Santa almost missed the RIGHT house. Luckily, a child had LEFT a slice of strawberry Christmas cake on the windowsill. “I’m RIGHT on time for dessert,” Santa chuckled.", "In Australia it was summer, so Santa took off his heavy coat and LEFT it on a beach chair. He waved to the surfers on his RIGHT and the kangaroos on his LEFT.", "In the Philippines, giant star lanterns lit the way RIGHT to the last village. Santa reached into his sack… and there was only one present LEFT.", "“Is that RIGHT?” asked Rudolph. “Did we deliver them all?” “Every single one,” said Santa. “Now let’s turn LEFT and head home RIGHT away.”", "And the gift in your hands RIGHT now? That’s the one Santa saved just for you. Merry Christmas, everyone!"], "c": {"LEFT": 13, "RIGHT": 12, "ACROSS": 0, "words": 307, "minutes": 3}}, {"title": "The Office Holiday Party", "tag": "For coworkers & friends", "who": "Office parties & adults", "paras": ["It was the last Friday before the holidays, and the whole office was buzzing. The boss stood up and announced, “Everyone, there is only one meeting LEFT this year… and it’s this party!”", "Maria from accounting walked in with a tray of cupcakes in her LEFT hand and a spreadsheet in her RIGHT. “Old habits,” she laughed.", "Dave from IT was RIGHT behind her, carrying a tangle of twinkle lights. “If I plug these in RIGHT, they blink. If I plug them in wrong, the whole building goes dark.” He turned LEFT, then RIGHT, then gave up and asked for help.", "The printer on the LEFT side of the room jammed, as always. “Some things never change,” said the new intern, who had LEFT his Santa hat in the elevator.", "At the snack table, someone grabbed the very last mini pizza. “Who LEFT nothing but crumbs?” asked Linda. Everyone looked RIGHT at Dave.", "Next came the ugly sweater contest. The sweater on the LEFT had blinking reindeer, and the sweater on the RIGHT played Jingle Bells. The judges couldn’t decide, so they called it a tie RIGHT there on the spot.", "Finally, the boss raised a cup of eggnog. “Thank you for a great year. You did everything RIGHT, even when the coffee machine didn’t. Before anyone has LEFT for the holidays, let’s do the gift exchange!”", "Everyone grabbed a present and sat in a circle. The boss read the story so fast that the gifts flew LEFT, RIGHT, LEFT, RIGHT, until nobody knew which one they had LEFT.", "So take a good look at the gift in your hands RIGHT now. That one is yours! Happy holidays, team!"], "c": {"LEFT": 11, "RIGHT": 11, "ACROSS": 0, "words": 279, "minutes": 2}}, {"title": "Pip the Little Elf", "tag": "Short & sweet for kids", "who": "Young kids & classrooms", "paras": ["Pip was the smallest elf at the North Pole. On Christmas Eve, Santa called out, “Pip, can you help me RIGHT now?” Pip jumped up so fast that he LEFT his cocoa on the table.", "“Please take this toy train to the sleigh,” said Santa. Pip turned LEFT and ran past the toy shop. Oops! The sleigh was on the RIGHT. He spun around and ran RIGHT back.", "On the way he met Snowball the polar bear. “Hi, Pip! Which way to the cookies?” “Go LEFT at the big tree,” said Pip, “then RIGHT at the candy canes.”", "Pip reached the sleigh RIGHT as the reindeer were ready to fly. He tucked the train into the LEFT side of the bag. “Is there any room LEFT?” asked Santa. “Just enough!” said Pip.", "Santa smiled. “You did everything RIGHT, Pip. Would you like to come with me?” So Pip climbed in on the LEFT, Santa sat on the RIGHT, and off they flew into the starry night.", "Now hold on tight to the gift you have RIGHT now, because it’s all yours! Merry Christmas!"], "c": {"LEFT": 6, "RIGHT": 8, "ACROSS": 0, "words": 183, "minutes": 2}}, {"title": "The Great Christmas Tree Hunt", "tag": "Bonus: LEFT, RIGHT & ACROSS", "who": "Bigger groups who want a twist", "paras": ["On a frosty Saturday morning, the Garcia family drove ACROSS town to the Christmas tree farm. Dad parked on the LEFT, and everyone hopped out RIGHT into the snow.", "“Let’s find the perfect tree,” said Mom. “Not too tall, not too short. Just RIGHT.”", "The kids raced LEFT down the first row and RIGHT down the second. Sofia shouted from ACROSS the field, “I found it!” But when everyone got there, the poor tree had only three branches LEFT.", "“Keep looking,” Dad laughed. They walked ACROSS a little wooden bridge and turned RIGHT at the hot cocoa stand. Grandpa stopped RIGHT there. “Cocoa first,” he said. “Trees can wait.”", "With warm cups in their hands, they searched again. On the LEFT was a tree that leaned. On the RIGHT was a tree with a bird’s nest in it. And straight ACROSS from them stood the most beautiful tree they had ever seen.", "Dad cut it down. Mom held the LEFT side, Grandpa held the RIGHT, and the kids carried the top ACROSS the snowy path to the car.", "At home they placed the star RIGHT on top and wound the lights LEFT and RIGHT around every branch. “There’s no room LEFT for even one more ornament,” said Sofia.", "Everyone stepped back and agreed they had gotten it exactly RIGHT. So look at the gift you’re holding RIGHT now. That one is yours. Merry Christmas!"], "c": {"LEFT": 7, "RIGHT": 11, "ACROSS": 5, "words": 234, "minutes": 2}}];
+const $ = id => document.getElementById(id);
+let fontSize = 21;
+try { fontSize = parseInt(localStorage.getItem('lr_fs')) || 21; } catch(e) {}
+document.documentElement.style.setProperty('--fs', fontSize + 'px');
+
+function tab(name){
+  ['stories','reader','quick','rules'].forEach(s => $(s).classList.toggle('hide', s !== name));
+  $('tStories').classList.toggle('on', name==='stories'||name==='reader');
+  $('tQuick').classList.toggle('on', name==='quick');
+  $('tRules').classList.toggle('on', name==='rules');
+  if (name !== 'quick') stopAuto();
+  window.scrollTo(0,0);
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function mark(p){
+  return esc(p).replace(/\b(LEFT|RIGHT|ACROSS)\b/g, w => {
+    const c = w[0], a = c==='L'?' ←':c==='R'?' →':' ↕';
+    return '<span class="w '+c+'">'+w+a+'</span>';
+  });
+}
+function countPills(s){
+  let h = '<span class="pill pl">'+s.c.LEFT+' × LEFT</span><span class="pill pr">'+s.c.RIGHT+' × RIGHT</span>';
+  if (s.c.ACROSS) h += '<span class="pill pa">'+s.c.ACROSS+' × ACROSS</span>';
+  return h + '<span class="muted" style="font-size:12px">· about '+s.c.minutes+' min</span>';
+}
+$('list').innerHTML = STORIES.map((s,i)=>
+  '<div class="card story" onclick="openStory('+i+')"><div class="num">'+(i+1)+'</div><div><h3>'+esc(s.title)+'</h3><p>'+esc(s.tag)+' · '+esc(s.who)+'</p><div style="margin-top:6px">'+countPills(s)+'</div></div><div class="go">›</div></div>').join('');
+
+let wakeLock = null;
+async function keepAwake(){ try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch(e) {} }
+function openStory(i){
+  const s = STORIES[i];
+  $('rtitle').textContent = s.title;
+  $('rcount').innerHTML = countPills(s);
+  $('rtext').innerHTML = s.paras.map(p=>'<p>'+mark(p)+'</p>').join('');
+  tab('reader'); keepAwake();
+}
+function fs(d){
+  fontSize = Math.min(34, Math.max(15, fontSize + d));
+  document.documentElement.style.setProperty('--fs', fontSize + 'px');
+  try { localStorage.setItem('lr_fs', fontSize); } catch(e) {}
+}
+
+/* quick caller */
+let calls = [], idx = 0, timer = null, sound = true, actx = null;
+function buildCalls(){
+  const n = parseInt($('nCalls').value), across = $('useAcross').checked;
+  calls = [];
+  for (let i=0;i<n;i++){
+    let r = Math.random(), c;
+    if (across && r < 0.18) c = 'A'; else c = Math.random() < 0.5 ? 'L' : 'R';
+    calls.push(c);
+  }
+  idx = 0;
+}
+function beep(c){
+  if (!sound) return;
+  try {
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = c==='L' ? 523 : c==='R' ? 659 : c==='A' ? 784 : 880;
+    g.gain.setValueAtTime(.18, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime+.25);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+.26);
+  } catch(e) {}
+}
+function show(cls, arrow, word, sub){
+  const b = $('big');
+  b.className = cls; void b.offsetWidth; b.classList.add('pop');
+  b.innerHTML = '<div><div class="arrow">'+arrow+'</div><div class="word">'+word+'</div><div class="sub">'+sub+'</div></div>';
+}
+function nextCall(){
+  if (!calls.length || idx >= calls.length){ if (idx >= calls.length && calls.length) { resetCalls(); return; } buildCalls(); keepAwake(); }
+  const c = calls[idx++];
+  const sub = 'Call '+idx+' of '+calls.length;
+  if (c==='L') show('L','⬅','LEFT',sub);
+  else if (c==='R') show('R','➡','RIGHT',sub);
+  else show('A','↕','ACROSS',sub+' · swap with the person opposite');
+  beep(c);
+  $('progBar').style.width = (idx/calls.length*100)+'%';
+  if (idx >= calls.length){
+    stopAuto();
+    setTimeout(()=>{ show('S','🎁','STOP!','Open the gift in your hands. It\'s yours!'); beep('S'); }, parseInt($('speed').value));
+  }
+}
+function toggleAuto(){
+  if (timer){ stopAuto(); return; }
+  if (!calls.length || idx >= calls.length) buildCalls();
+  $('autoBtn').textContent = '⏸ Pause';
+  nextCall();
+  timer = setInterval(()=>{ if (idx < calls.length) nextCall(); else stopAuto(); }, parseInt($('speed').value));
+}
+function stopAuto(){ if (timer) clearInterval(timer); timer = null; $('autoBtn').textContent = '▶ Auto'; }
+function resetCalls(){
+  stopAuto(); calls = []; idx = 0; $('progBar').style.width = '0';
+  show('', '🎁', 'READY?', 'Tap here for the first call'); $('big').className = '';
+}
+function toggleSound(){ sound = !sound; $('sndBtn').textContent = sound ? '🔔 Sound on' : '🔕 Sound off'; }
+['nCalls','useAcross'].forEach(id => $(id).addEventListener('change', resetCalls));
+$('speed').addEventListener('change', ()=>{ if (timer){ stopAuto(); toggleAuto(); } });
+</script>
+</body>
+</html>
