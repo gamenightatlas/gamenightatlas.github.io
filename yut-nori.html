@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Yut Nori Stick Thrower · GameNightAtlas</title>
+<meta name="theme-color" content="#14213D">
+<style>
+:root{--navy:#14213D;--gold:#D4A017;--lgold:#F2D27A;--blue:#1F4E9C;--red:#D2462C;--yel:#E0A526;--ink:#1b1b1b;--ivory:#FBF3E4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--ivory);color:#2a2f3a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Noto Sans KR",sans-serif}
+header{background:var(--navy);color:#fff;text-align:center;padding:14px 16px 16px}
+header .brand{font:600 12px Inter,sans-serif;letter-spacing:.22em;color:var(--lgold)}
+header h1{font-family:"Crimson Text",Georgia,serif;font-size:26px;margin:6px 0 0}
+header h1 span{color:var(--lgold);font-size:20px;margin-left:6px}
+.deco{height:6px;background:linear-gradient(90deg,var(--blue) 0 20%,var(--red) 20% 40%,var(--yel) 40% 60%,#fff 60% 62%,var(--ink) 62% 80%,var(--blue) 80%)}
+nav{display:flex;gap:8px;padding:12px 14px 0;max-width:640px;margin:0 auto}
+nav button{flex:1;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:10px;font:700 14px Inter,sans-serif}
+nav button.on{background:var(--navy);color:#fff}
+main{max-width:640px;margin:0 auto;padding:6px 14px 40px}
+.teams{display:flex;gap:8px;margin:12px 0 4px;align-items:center;flex-wrap:wrap}
+.tchip{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#fff;border:2px solid transparent;font:700 13px Inter;opacity:.55;transition:.2s}
+.tchip i{width:14px;height:14px;border-radius:50%}
+.tchip.on{opacity:1;border-color:var(--navy);transform:scale(1.06);box-shadow:0 4px 12px rgba(20,33,61,.15)}
+.turn{font:700 22px "Crimson Text",Georgia,serif;color:var(--navy);margin:8px 0 0}
+#stage{position:relative;height:250px;margin:10px 0;border-radius:22px;background:radial-gradient(ellipse at 50% 85%,#e9d3ad 0%,#f6e7cb 60%,#fbf3e4 100%);display:flex;justify-content:center;align-items:flex-end;gap:16px;padding-bottom:34px;overflow:hidden;border:1px solid #eadcbf}
+.stick{width:38px;height:170px;border-radius:10px;position:relative;transition:transform .2s;box-shadow:0 10px 14px rgba(90,60,20,.25)}
+.stick.flat{background:linear-gradient(90deg,#f6e3bf,#fbedd2 50%,#f0d9ae);border:3px solid #8a6a3a}
+.stick.round{background:linear-gradient(90deg,#8f5524,#c98a4b 40%,#a8682f);border:3px solid #6b4220;border-radius:19px}
+.stick.round:before{content:"✕\A✕\A✕";white-space:pre;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#5a3417;font:900 18px/1.9 Inter}
+.stick.flat.marked:before{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:var(--red);font:900 26px Inter}
+@keyframes toss{0%{transform:translateY(0) rotate(0)}35%{transform:translateY(-150px) rotate(var(--r1)) scaleX(.2)}55%{transform:translateY(-170px) rotate(var(--r2)) scaleX(1)}75%{transform:translateY(-90px) rotate(var(--r3)) scaleX(.2)}100%{transform:translateY(0) rotate(var(--rf)) scaleX(1)}}
+.stick.fly{animation:toss .9s cubic-bezier(.3,.6,.4,1) both}
+#result{text-align:center;min-height:196px;padding:6px 0}
+.small button:disabled{opacity:.35}
+#result .name{font:700 46px/1 "Crimson Text",Georgia,serif;color:var(--navy)}
+#result .name .ko{font:800 30px "Noto Sans KR",sans-serif;color:var(--red);margin-left:8px}
+#result .animal{font:700 12px Inter;letter-spacing:.18em;text-transform:uppercase;color:#8a8f99;margin-top:6px}
+#result .moves{display:inline-block;margin-top:10px;font:800 26px Inter;color:#fff;background:var(--blue);border-radius:14px;padding:8px 18px}
+#result .moves.back{background:#6b7280}
+#result .again{display:block;margin:10px auto 0;width:max-content;font:800 15px Inter;color:#fff;background:var(--red);border-radius:999px;padding:7px 16px;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{transform:scale(1.07)}}
+#result .hint{color:#4a5263;font-size:14px;margin-top:10px}
+.tl{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.tl span{font:700 12px Inter;background:#fff;border:1px solid #e2d5bb;border-radius:999px;padding:4px 10px;color:var(--navy)}
+.btns{display:flex;gap:10px;margin-top:10px}
+.btn{flex:1;font:800 17px Inter;border-radius:16px;padding:16px 10px;border:0;cursor:pointer}
+.btn.throw{background:var(--gold);color:var(--navy);box-shadow:0 6px 0 #a87d0e}
+.btn.throw:active{transform:translateY(3px);box-shadow:0 3px 0 #a87d0e}
+.btn.next{background:var(--navy);color:#fff}
+.btn:disabled{opacity:.35}
+.small{display:flex;gap:8px;margin-top:10px}
+.small button{flex:1;font:700 13px Inter;border-radius:12px;padding:10px 6px;border:2px solid var(--navy);background:#fff;color:var(--navy)}
+.card{background:#fff;border-radius:18px;padding:14px 16px;margin:12px 0;border:1px solid #efe2c8}
+.card h2{font:700 21px "Crimson Text",Georgia,serif;color:var(--navy);margin:0 0 6px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f2ead9;font:600 15px Inter}
+.row:last-child{border:0}
+select{font:700 15px Inter;border:2px solid var(--navy);border-radius:10px;padding:6px 8px;background:#fff;color:var(--navy)}
+.switch{width:52px;height:30px;border-radius:99px;background:#cfd3da;position:relative;border:0}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--blue)}.switch.on:after{left:25px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:7px 4px;border-bottom:1px solid #f2ead9}
+td.m{text-align:right;font-weight:800;color:var(--red)}
+ol{padding-left:20px;line-height:1.55;font-size:15px;margin:0}
+ol li{margin:6px 0}
+.hide{display:none!important}
+footer{text-align:center;font-size:11px;color:#8a8f99;padding:16px}
+</style>
+</head>
+<body>
+<header><div class="brand">GAMENIGHTATLAS</div><h1>Yut Nori <span>윷놀이</span></h1></header>
+<div class="deco"></div>
+<nav>
+ <button id="tPlay" class="on" onclick="tab('play')">🎋 Throw</button>
+ <button id="tSet" onclick="tab('settings')">⚙️ Teams</button>
+ <button id="tRules" onclick="tab('rules')">📋 Rules</button>
+</nav>
+<main>
+<section id="play">
+  <div class="teams" id="teamChips"></div>
+  <div class="turn" id="turnLabel"></div>
+  <div id="stage"></div>
+  <div id="result"><div class="hint">Tap <b>Throw the Sticks</b> to start.</div></div>
+  <div class="btns">
+    <button class="btn throw" id="throwBtn" onclick="doThrow()">Throw the Sticks</button>
+    <button class="btn next" id="nextBtn" onclick="nextTeam()" disabled>Next Team →</button>
+  </div>
+  <div class="small"><button id="catchBtn" onclick="caught()" disabled>🎯 I caught a token! (throw again)</button></div>
+</section>
+
+<section id="settings" class="hide">
+  <div class="card"><h2>Teams</h2>
+    <div class="row"><span>Number of teams</span><select id="nTeams" onchange="setupTeams()"><option>2</option><option>3</option><option>4</option></select></div>
+    <div class="row"><span>Back-Do rule</span><button class="switch on" id="bdSw" onclick="toggleBD()" aria-label="Back-Do rule"></button></div>
+    <div class="row"><span>Sound</span><button class="switch on" id="sndSw" onclick="toggleSnd()" aria-label="Sound"></button></div>
+    <div class="row"><span>Start a new game</span><button class="btn next" style="flex:0 0 auto;padding:10px 16px;font-size:14px" onclick="newGame()">New game</button></div>
+  </div>
+  <p style="font-size:13px;color:#6b7280;padding:0 4px">Back-Do: when only the marked stick lands flat side up, move one token one step back. Turn it off for a simpler game with kids.</p>
+</section>
+
+<section id="rules" class="hide">
+  <div class="card"><h2>The Throws</h2>
+    <table>
+      <tr><td><b>Do</b> 도 · pig</td><td>1 flat side up</td><td class="m">1</td></tr>
+      <tr><td><b>Gae</b> 개 · dog</td><td>2 flat sides up</td><td class="m">2</td></tr>
+      <tr><td><b>Geol</b> 걸 · sheep</td><td>3 flat sides up</td><td class="m">3</td></tr>
+      <tr><td><b>Yut</b> 윷 · cow</td><td>4 flat sides up</td><td class="m">4 ★</td></tr>
+      <tr><td><b>Mo</b> 모 · horse</td><td>4 round sides up</td><td class="m">5 ★</td></tr>
+      <tr><td><b>Back-Do</b> 빽도</td><td>only the marked stick flat</td><td class="m">−1</td></tr>
+    </table>
+    <p style="font-size:13px;color:#6b7280;margin:8px 0 0">★ Yut and Mo earn another throw.</p>
+  </div>
+  <div class="card"><h2>Quick rules</h2><ol>
+    <li>Throw, then move one of your tokens that many steps. New tokens count from Start.</li>
+    <li>Move up the right side, across the top, down the left side and back to Start.</li>
+    <li>End exactly on a corner or the Center to take a diagonal shortcut.</li>
+    <li>Yut, Mo or catching a rival = throw again. Make all your throws, then split them between your tokens.</li>
+    <li>Land on a rival: they go back to start. Land on your own token: stack them and move together.</li>
+    <li>A token is home when it moves past Start. First team with every token home wins!</li>
+  </ol></div>
+</section>
+</main>
+<footer>© GameNightAtlas · For personal use only. Please do not share or resell.</footer>
+<script>
+const TEAMS=[{n:'Red',c:'#D2462C'},{n:'Blue',c:'#1F4E9C'},{n:'Yellow',c:'#E0A526'},{n:'Black',c:'#26272b'}];
+const RES={1:['Do','도','Pig',1],2:['Gae','개','Dog',2],3:['Geol','걸','Sheep',3],4:['Yut','윷','Cow',4],0:['Mo','모','Horse',5]};
+const P_FLAT=0.6;
+let nTeams=2, cur=0, canThrow=true, turnThrows=[], backDo=true, sound=true, actx=null, busy=false;
+const $=id=>document.getElementById(id);
+function tab(t){['play','settings','rules'].forEach(s=>$(s).classList.toggle('hide',s!==t));$('tPlay').classList.toggle('on',t==='play');$('tSet').classList.toggle('on',t==='settings');$('tRules').classList.toggle('on',t==='rules');}
+function drawSticks(st,fly){
+  $('stage').innerHTML=st.map((f,i)=>{
+    const rf=(Math.random()*16-8).toFixed(1);
+    return '<div class="stick '+(f?'flat':'round')+(i===0?' marked':'')+(fly?' fly':'')+'" style="--r1:'+(200+Math.random()*120|0)+'deg;--r2:'+(380+Math.random()*120|0)+'deg;--r3:'+(560+Math.random()*120|0)+'deg;--rf:'+(720+ +rf)+'deg;animation-delay:'+(i*40)+'ms;transform:rotate('+rf+'deg)"></div>';
+  }).join('');
+}
+function renderTeams(){
+  $('teamChips').innerHTML=TEAMS.slice(0,nTeams).map((t,i)=>'<div class="tchip'+(i===cur?' on':'')+'"><i style="background:'+t.c+'"></i>'+t.n+'</div>').join('');
+  $('turnLabel').innerHTML='<span style="color:'+TEAMS[cur].c+'">Team '+TEAMS[cur].n+'</span>, your turn';
+}
+function beep(f,d){ if(!sound) return; try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.2,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){} }
+function clack(){ [0,90,170].forEach((t,i)=>setTimeout(()=>beep(180+i*40,.08),700+t)); }
+function doThrow(){
+  if(!canThrow||busy) return;
+  busy=true; $('throwBtn').disabled=true;
+  const st=[0,1,2,3].map(()=>Math.random()<P_FLAT);
+  drawSticks(st,true); clack();
+  setTimeout(()=>{ busy=false; showResult(st); },980);
+}
+function showResult(st){
+  const flats=st.filter(Boolean).length;
+  let r, back=false;
+  if(backDo && flats===1 && st[0]){ r=['Back-Do','빽도','Step back',-1]; back=true; }
+  else r=RES[flats];
+  const bonus=(flats===4||flats===0);
+  turnThrows.push(r[0]);
+  let h='<div class="name">'+r[0]+'<span class="ko">'+r[1]+'</span></div><div class="animal">'+r[2]+'</div>';
+  h+='<div class="moves'+(back?' back':'')+'">'+(back?'Move 1 step back':'Move '+r[3]+' step'+(r[3]>1?'s':''))+'</div>';
+  if(bonus){ h+='<span class="again">★ Throw again! ★</span>'; canThrow=true; beep(880,.15); setTimeout(()=>beep(1175,.25),140); }
+  else { canThrow=false; h+='<div class="hint">Move your tokens, then tap <b>Next Team</b>.</div>'; beep(520,.2); }
+  if(turnThrows.length>1) h+='<div class="tl">'+turnThrows.map(t=>'<span>'+t+'</span>').join('')+'</div>';
+  $('result').innerHTML=h;
+  $('throwBtn').disabled=!canThrow;
+  $('throwBtn').textContent=canThrow?(turnThrows.length?'Throw Again':'Throw the Sticks'):'Throw the Sticks';
+  $('nextBtn').disabled=canThrow;
+  $('catchBtn').disabled=canThrow;
+}
+function caught(){ canThrow=true; $('throwBtn').disabled=false; $('throwBtn').textContent='Throw Again'; $('nextBtn').disabled=true; $('catchBtn').disabled=true;
+  $('result').innerHTML='<div class="name" style="font-size:36px">Nice catch!</div><span class="again">★ Throw again! ★</span>'+(turnThrows.length?'<div class="tl">'+turnThrows.map(t=>'<span>'+t+'</span>').join('')+'</div>':''); beep(988,.2); }
+function nextTeam(){ cur=(cur+1)%nTeams; turnThrows=[]; canThrow=true; $('throwBtn').disabled=false; $('throwBtn').textContent='Throw the Sticks'; $('nextBtn').disabled=true; $('catchBtn').disabled=true;
+  $('result').innerHTML='<div class="hint">Team '+TEAMS[cur].n+', tap <b>Throw the Sticks</b>.</div>'; renderTeams(); }
+function setupTeams(){ nTeams=parseInt($('nTeams').value); newGame(); }
+function newGame(){ cur=nTeams-1; nextTeam(); drawSticks([true,false,true,false],false); tab('play'); }
+function toggleBD(){ backDo=!backDo; $('bdSw').classList.toggle('on',backDo); }
+function toggleSnd(){ sound=!sound; $('sndSw').classList.toggle('on',sound); }
+renderTeams(); drawSticks([true,false,true,false],false);
+</script>
+</body>
+</html>
